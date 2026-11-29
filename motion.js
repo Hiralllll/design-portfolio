@@ -167,6 +167,18 @@ const revealFrames = {
   'title-display': [{transform:'translateY(5px) scale(.974)'},{transform:'none'}],
   'title-script': [{transform:'translateY(5px) scale(.974)'},{transform:'none'}]
 };
+const phoneViewport = matchMedia('(max-width:767px)');
+phoneViewport.addEventListener('change', () => {
+  if (!phoneViewport.matches) return;
+  for (const animation of document.getAnimations()) {
+    if (animation.id === 'scroll-entry') animation.cancel();
+  }
+});
+function scrollEntranceAnimation(...args) {
+  const animation = motionAnimate(...args);
+  if (animation) animation.id = 'scroll-entry';
+  return animation;
+}
 const activeReveals = new WeakMap();
 function finishReveal(node) {
   node.classList.remove('motion-pending');
@@ -180,7 +192,7 @@ function playEntrance(node, delay=0) {
   const kind = node.dataset.reveal;
   const animations = [];
   function play(target, frames, time, ease, wait=delay) {
-    const a = motionAnimate(target,frames,motionTime(time),motionEase(ease),wait);
+    const a = scrollEntranceAnimation(target,frames,motionTime(time),motionEase(ease),wait);
     if (a) {
       const properties = Object.keys(frames[0]).filter(k=>k!=='offset').map(k=>k==='clipPath'?'clip-path':k);
       target.style.willChange=properties.join(', ');
@@ -215,6 +227,7 @@ function revealAt(target, nodes, trigger) {
       }
       return;
     }
+    if (phoneViewport.matches) {clearTimeout(safety);nodes.forEach(finishReveal);return}
     if (nodes.every(node=>node.classList.contains('arrived'))) return;
     if (target.matches(':focus-within')) {nodes.forEach(finishReveal);return}
     if (entry.intersectionRatio >= .25 || entry.intersectionRect.height >= entry.rootBounds.height*.70) {
@@ -237,7 +250,7 @@ function setupHeadingReveals() {
       if (!entry.isIntersecting || played) return;
       played=true;
       stop();
-      if (motionPreference.matches || !heading.animate) return;
+      if (phoneViewport.matches || motionPreference.matches || !heading.animate) return;
       const display=heading.querySelector('.heading__display');
       const original=display?.textContent;
       const animations=[];
@@ -250,8 +263,7 @@ function setupHeadingReveals() {
       };
       const safety=setTimeout(reset,3000);
       if (display) {
-        const wordsOnly=matchMedia('(max-width:599px)').matches;
-        const parts=wordsOnly ? [original] : Array.from(original);
+        const parts=Array.from(original);
         const step=Math.min(motionTime('--stagger-letter'),500/Math.max(1,parts.length-1));
         const letters=parts.map(text=>{
           const span=document.createElement('span');
@@ -261,13 +273,13 @@ function setupHeadingReveals() {
         });
         display.replaceChildren(...letters);
         display.classList.add('heading-mask');
-        letters.forEach((el,i)=>animations.push(motionAnimate(el,[
+        letters.forEach((el,i)=>animations.push(scrollEntranceAnimation(el,[
           {opacity:0,transform:'translateY(58%) scale(.91)'},{opacity:1,transform:'none'}
         ],motionTime('--dur-title')*.75,motionEase('--ease-spring'),step*i)));
-        animations.push(motionAnimate(heading.querySelector('.heading__script'),wipe,
+        animations.push(scrollEntranceAnimation(heading.querySelector('.heading__script'),wipe,
           motionTime('--dur-title'),motionEase('--ease-inout'),motionTime('--delay-accent')));
       } else {
-        animations.push(motionAnimate(heading,[
+        animations.push(scrollEntranceAnimation(heading,[
           {...wipe[0],transform:'scale(1.04)'},{...wipe[1],transform:'none'}
         ],motionTime('--dur-title'),motionEase('--ease-inout')));
       }

@@ -88,3 +88,9 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
 @media(max-width:899.98px),(pointer:coarse),(hover:none) {
   .motion-progress {display:none}
 }
+
+/* Phone content is visible immediately, including while fonts are loading. */
+@media(max-width:767px) {
+  .js.pop-boot :is(.hero > *,nav a), .js .motion-pending {opacity:1}
+  .js .motion-pending, [data-once].arrived, .walk-video.arrived::before {animation:none}
+}
