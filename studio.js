@@ -1,6 +1,6 @@
 const workProjects = [
   {
-    title: 'Lune', id: 'lune', accent: 'Brand identity', colour: '--work-lilac', type: "Brand identity · Jewellery",
+    title: 'Lune', id: 'lune', accent: 'Brand identity', colour: '--work-lilac', type: "Brand identity | Jewellery",
     deliverables: "Logo, colour palette, typography, pattern, packaging and print mockups",
     tabs: ['pdf'],
     description: "Designed a brand identity for a fine silver and pearl jewellery label, inspired by finding beauty in imperfections, like the moon's uneven surface.",
@@ -9,7 +9,7 @@ const workProjects = [
     previews: []
   },
   {
-    title: 'Shapes & Sauces', id: 'shapes-and-sauces', accent: 'Illustrated', colour: '--contact-yellow', type: "Illustration · Print",
+    title: 'Shapes & Sauces', id: 'shapes-and-sauces', accent: 'Illustrated', colour: '--contact-yellow', type: "Illustration | Print",
     deliverables: "Illustrations, colour palette, typography, zine layout, print mockup",
     tabs: ['pdf'],
     description: "Made an illustrated pasta guide, presented as a folded zine, that explains how pasta shapes pair with sauces through three simple combinations.",
@@ -22,7 +22,7 @@ const workProjects = [
     ]
   },
   {
-    title: 'Tracks', id: 'tracks', accent: 'App design', colour: '--blue', type: "UI / UX design · Mobile app",
+    title: 'Tracks', id: 'tracks', accent: 'App design', colour: '--blue', type: "UI / UX design | Mobile app",
     deliverables: "Problem statement, user flows, mobile screens, clickable prototype",
     tabs: ['pdf', 'screens', 'video'],
     description: "Designed a train travel app with a seat-swap feature, so passengers can request and accept seat changes instead of being stuck with scattered or unsuitable seats.",
