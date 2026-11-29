@@ -312,6 +312,8 @@ function initPosterLoop(strip) {
   if (posters.length !== 4) return;
   let first = 0;
   let step = 0;
+  const controls = document.querySelector('.poster-controls');
+  const slider = controls.querySelector('input');
   strip.classList.add('looping');
 
   function measure() {
@@ -322,6 +324,8 @@ function initPosterLoop(strip) {
 
   function rotate(count) {
     first = ((first + count) % posters.length + posters.length) % posters.length;
+    slider.value = first + 1;
+    slider.setAttribute('aria-valuetext', posters[first].alt);
     posters.forEach((poster, index) => {
       poster.style.order = (index - first + posters.length) % posters.length;
     });
@@ -344,6 +348,16 @@ function initPosterLoop(strip) {
     if (event.target !== strip) strip.focus({preventScroll: true});
   });
 
+  function select(count) {
+    rotate(count);
+    strip.scrollLeft = step;
+  }
+  controls.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => select(Number(button.dataset.step)));
+  });
+  slider.addEventListener('input', () => select(Number(slider.value) - 1 - first));
+  rotate(0);
+  controls.hidden = false;
   measure();
   new ResizeObserver(measure).observe(strip);
 }

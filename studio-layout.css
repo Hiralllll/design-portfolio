@@ -207,7 +207,11 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
   scrollbar-color: #63765d var(--block-color);
 }
 /* Empty edge tracks leave room to scroll in either direction before rebasing. */
-.poster-grid.looping {overflow-anchor: none; scroll-snap-type: none}
+.poster-grid.looping {overflow-anchor: none; scroll-snap-type: none; scrollbar-width: none}
+.poster-grid.looping::-webkit-scrollbar {display: none}
+.poster-controls:not([hidden]) {display: flex; align-items: center; gap: 12px}
+.poster-controls input {flex: 1; min-width: 0; margin: 0; height: 32px; accent-color: #43563d; cursor: pointer}
+.poster-controls button {width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit}
 .poster-grid.looping::before,
 .poster-grid.looping::after {content: ""}
 .poster-grid.looping::before {order: -1}
