@@ -195,10 +195,30 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
   padding:clamp(20px,3vw,44px);
 }
 #gallery h2 {scroll-margin-top:calc(var(--nav-height) + var(--frame) + 88px);margin-bottom:clamp(16px,2vw,28px)}
-.poster-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
-.poster-grid img {display:block;width:100%;height:auto;border-radius:var(--corner-radius)}
-@media(max-width:650px) {
-  .poster-grid {grid-template-columns:1fr}
+.poster-grid {
+  --poster-gap: clamp(8px, 2vw, 28px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--poster-gap)) / 3);
+  gap: var(--poster-gap);
+  overflow-x: scroll;
+  scroll-snap-type: x proximity;
+  padding-block: 2% 3%;
+  scrollbar-color: #63765d var(--block-color);
+}
+/* Empty edge tracks leave room to scroll in either direction before rebasing. */
+.poster-grid.looping {overflow-anchor: none; scroll-snap-type: none}
+.poster-grid.looping::before,
+.poster-grid.looping::after {content: ""}
+.poster-grid.looping::before {order: -1}
+.poster-grid.looping::after {order: 4}
+.poster-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  align-self: center;
+  scroll-snap-align: start;
+  border-radius: var(--corner-radius);
 }
 
 body,body>header,.hero,.project-index,.project-block,#contact,

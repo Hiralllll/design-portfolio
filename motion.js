@@ -298,14 +298,14 @@ function setupEntrances() {
   mark('.project-block','block');
   // The first cover appears with its section, without a separate reveal delay.
   mark('.deck-feature:not(#lune) .media-unit,.walk-video','image');
-  mark('.project-meta > div,.study-cta,.links a,.poster-grid img,#contact-form button,.swatch','pop');
-  mark('.screen-strip figure:nth-child(-n+5)','pop');
+  mark('.project-meta > div,.study-cta,.links a,#contact-form button,.swatch','pop');
+  mark('.screen-strip figure:nth-child(-n+5),.poster-grid img:nth-child(-n+3)','pop');
   const stagger=motionTime('--stagger');
-  const groups=['nav','.project-meta','.links','.poster-grid','.screen-strip','#contact-form'];
+  const groups=['nav','.project-meta','.links','#contact-form'];
   for (const selector of groups) document.querySelectorAll(selector).forEach(el=>el.dataset.stagger='');
   document.querySelectorAll('[data-stagger]').forEach(group=>{
     [...group.children].forEach((el,i)=>{
-      if (group.matches('.screen-strip') && i>=5 || el.matches('.motion-indicator')) return;
+      if (el.matches('.motion-indicator')) return;
       el.dataset.reveal ||= 'fade-up';
       el.dataset.order=i;
     });
@@ -336,8 +336,10 @@ function setupEntrances() {
     [photo,photoStart],[shadow,photoStart],
     [hero.querySelector('.intro h2'),photoStart+copyStep],[hero.querySelector('.intro-copy'),photoStart+2*copyStep]
   ]);
-  const row=document.querySelector('.screen-strip');
-  group(row,[...row.querySelectorAll('[data-reveal="pop"]')].map((el,i)=>[el,i*stagger]));
+  // Observe the stationary strips so only vertical entry triggers their reveals.
+  for (const row of document.querySelectorAll('.screen-strip,.poster-grid')) {
+    group(row,[...row.querySelectorAll('[data-reveal="pop"]')].map((el,i)=>[el,i*stagger]));
+  }
   for (const el of document.querySelectorAll('[data-reveal]')) {
     if (grouped.has(el) || el.dataset.reveal==='none') continue;
     let delay=Number(el.dataset.order || 0)*stagger;

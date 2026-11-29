@@ -306,3 +306,46 @@ dialog.addEventListener('keydown',event => {
   else if (!event.shiftKey && document.activeElement === stops.at(-1)) { event.preventDefault(); stops[0].focus(); }
 });
 
+
+function initPosterLoop(strip) {
+  const posters = [...strip.children];
+  if (posters.length !== 4) return;
+  let first = 0;
+  let step = 0;
+  strip.classList.add('looping');
+
+  function measure() {
+    const style = getComputedStyle(strip);
+    step = parseFloat(getComputedStyle(posters[0]).width) + parseFloat(style.columnGap);
+    strip.scrollLeft = step;
+  }
+
+  function rotate(count) {
+    first = ((first + count) % posters.length + posters.length) % posters.length;
+    posters.forEach((poster, index) => {
+      poster.style.order = (index - first + posters.length) % posters.length;
+    });
+  }
+
+  strip.addEventListener('scroll', () => {
+    if (!step) return;
+    const offset = strip.scrollLeft - step;
+    const count = Math.floor((offset + 1) / step);
+    if (!count) return;
+    rotate(count);
+    strip.scrollLeft -= count * step;
+  }, {passive: true});
+
+  strip.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    rotate(event.key === 'ArrowRight' ? 1 : -1);
+    strip.scrollLeft = step;
+    if (event.target !== strip) strip.focus({preventScroll: true});
+  });
+
+  measure();
+  new ResizeObserver(measure).observe(strip);
+}
+
+initPosterLoop(document.querySelector('.poster-grid'));

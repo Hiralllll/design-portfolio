@@ -80,7 +80,7 @@ function initHoverMotion() {
 
   // Intrinsic image dimensions reserve the original footprint throughout loading.
   for (const image of document.querySelectorAll('main img')) {
-    if (image.complete) continue;
+    if (image.complete || image.closest('.screen-strip,.poster-grid')) continue;
     image.classList.add('image-pending');
     const stop = watchMotion(image, entry => image.classList.toggle('loading-visible', entry.isIntersecting), {once:false});
     const clear = () => {
