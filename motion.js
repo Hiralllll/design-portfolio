@@ -157,7 +157,7 @@ function moveIndicator(bar,item,box) {
 const revealFrames = {
   pop: [{opacity:0,transform:'translateY(18px) scale(.88)'},{opacity:1,transform:'none'}],
   'fade-up': [{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],
-  'fade-down': [{opacity:0,transform:'translateY(-12px)'},{opacity:1,transform:'none'}],
+  'nav-entry': [{opacity:.75,transform:'translateY(-2px)'},{opacity:1,transform:'none'}],
   accent: [{opacity:0,transform:'translateY(-20px) rotate(-3deg) scale(.9)'},{opacity:1,transform:'none'}],
   block: [{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],
   portrait: [{opacity:0,transform:'translateY(8%) scale(.88) rotate(-2deg)'},{opacity:1,transform:'none'}],
@@ -189,7 +189,7 @@ function playEntrance(node, delay=0) {
     }
   }
   if (revealFrames[kind]) {
-    const timing = {portrait:'--dur-image',shadow:'--dur-image',image:'--dur-image',backdrop:'--dur-wipe',accent:'--dur-accent','title-display':'--dur-heading','title-script':'--dur-heading','fade-down':'--dur-base'};
+    const timing = {portrait:'--dur-image',shadow:'--dur-image',image:'--dur-image',backdrop:'--dur-wipe',accent:'--dur-accent','title-display':'--dur-heading','title-script':'--dur-heading','nav-entry':'--dur-fast'};
     const ease = kind.startsWith('title-') ? '--ease-heading' : ['pop','accent','portrait'].includes(kind) ? '--ease-spring' : '--ease-out';
     play(node,revealFrames[kind],timing[kind] || '--dur-slow',ease);
     if (kind==='image') {
@@ -279,7 +279,7 @@ function setupHeadingReveals() {
 function setupEntrances() {
   const root=document.documentElement;
   const mark=(selector,kind)=>document.querySelectorAll(selector).forEach(el=>el.dataset.reveal=kind);
-  mark('nav a','fade-down');
+  mark('nav a','nav-entry');
   mark('.screen-group h3','title-display');
   setupHeadingReveals();
   mark('.work-intro p,.deck-description,#contact-form label','fade-up');
@@ -329,6 +329,7 @@ function setupEntrances() {
   for (const el of document.querySelectorAll('[data-reveal]')) {
     if (grouped.has(el) || el.dataset.reveal==='none') continue;
     let delay=Number(el.dataset.order || 0)*stagger;
+    if (el.dataset.reveal==='nav-entry') delay*=.25;
     if (el.matches('.deck-feature h2')) delay=stagger;
     if (el.matches('.deck-description')) delay=2*stagger;
     if (el.closest('.project-meta')) delay+=3*stagger;

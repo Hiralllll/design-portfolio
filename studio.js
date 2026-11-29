@@ -112,7 +112,6 @@ let activeProject = 0;
 let opener;
 let session;
 let viewRevision = 0;
-let requestedProject = 0;
 let requestedMode = 'pdf';
 const tabButtons = [...tabs.querySelectorAll('[data-mode]')];
 
@@ -227,25 +226,17 @@ function renderView(index, mode) {
   tabs.hidden = project.tabs.length === 1;
   for (const tab of tabButtons) tab.hidden = !project.tabs.includes(tab.dataset.mode);
   for (const tab of tabButtons) tab.setAttribute('aria-pressed',String(tab.dataset.mode === mode));
-  const download = dialog.querySelector('#reader-download');
-  download.href = assetRoot + (mode === 'screens' ? project.screens : project.pdf);
+  dialog.style.setProperty('--reader-background', `var(${project.colour})`);
   if (!tabs.hidden) moveIndicator(tabs, tabButtons.find(tab => tab.dataset.mode === mode));
   if (mode === 'video') {
     reader.innerHTML = `<video controls playsinline preload="none" width="448" height="894" poster="${project.poster}" src="${assetRoot}${project.video}" aria-label="Tracks seat-swap prototype walkthrough"></video>`;
     counter.textContent = 'Prototype';
     return;
   }
-  if (mode === 'pdf') {
-    const strip = document.createElement('div');
-    strip.className = 'reader-previews';
-    strip.innerHTML = project.previews.map(([key,label,alt,w=320,h=224]) =>
-      `<figure>${artwork(key,alt,w,h)}<figcaption>${label}</figcaption></figure>`).join('');
-    reader.append(strip);
-  }
-  displayPdf(download.href,mode === 'screens',session.signal);
+  const pdfUrl = assetRoot + (mode === 'screens' ? project.screens : project.pdf);
+  displayPdf(pdfUrl,mode === 'screens',session.signal);
 }
 function openView(index, mode = 'pdf', direction = 1) {
-  requestedProject = (index + workProjects.length) % workProjects.length;
   requestedMode = mode;
   const revision = ++viewRevision;
   if (dialog.open) {
@@ -284,10 +275,8 @@ list.querySelectorAll('[data-open]').forEach(link => {
 });
 dialog.querySelector('.reader-close').onclick = () => dialog.close();
 dialog.addEventListener('click',event => {
-  const step = Number(event.target.closest('[data-step]')?.dataset.step);
-  if (step) openView(requestedProject + step, 'pdf', step);
   const next = event.target.closest('[data-mode]');
-  if (next && (requestedProject !== activeProject || next.dataset.mode !== requestedMode)) {
+  if (next && next.dataset.mode !== requestedMode) {
     const previous = tabButtons.find(tab => tab.dataset.mode === requestedMode);
     openView(activeProject, next.dataset.mode, Math.sign(tabButtons.indexOf(next) - tabButtons.indexOf(previous)));
   }

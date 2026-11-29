@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Imperial+Script&amp;family=Instrument+Sans:wght@400..600&amp;display=swap">
 <link rel="stylesheet" href="studio-layout.css"><link rel="stylesheet" href="studio.css?v=type"><link rel="stylesheet" href="motion.css?v=scroll-pop"><link rel="stylesheet" href="media-motion.css"><link rel="stylesheet" href="hover-motion.css"><link rel="stylesheet" href="reader-motion.css"></head><body id="home">
 <header><nav aria-label="Main navigation" data-stagger>
-  <a class="name" href="#home" data-reveal="fade-down">Hiral Bapna</a><a href="#work">My work</a><a href="#contact">Contact</a>
+  <a class="name" href="#home" data-reveal="nav-entry">Hiral Bapna</a><a href="#work">My work</a><a href="#contact">Contact</a>
 </nav></header>
 <main>
 <section class="hero" aria-label="Profile">
@@ -61,18 +61,18 @@
   <section id="gallery" class="project-block" aria-labelledby="posters">
     <h2 id="posters" class="project-title">Gallery</h2>
     <div class="poster-grid">
-      <img src="assets/work/posters/linuxparty.jpg" width="1080" height="1350" loading="lazy" alt="Linux Party poster featuring a penguin in sunglasses on a vintage computer monitor.">
-      <img src="assets/work/posters/introtalk.jpg" width="1080" height="1350" loading="lazy" alt="Intro Talk poster with angular red lettering surrounded by hand-drawn tech icons.">
-      <img src="assets/work/posters/gamedev.jpg" width="1170" height="1463" loading="lazy" alt="Dive Into Game Dev poster with white pixel lettering against a purple arcade grid.">
+      <img tabindex="0" src="assets/work/posters/linuxparty.jpg" width="1080" height="1350" loading="lazy" alt="Linux Party poster featuring a penguin in sunglasses on a vintage computer monitor.">
+      <img tabindex="0" src="assets/work/posters/introtalk.jpg" width="1080" height="1350" loading="lazy" alt="Intro Talk poster with angular red lettering surrounded by hand-drawn tech icons.">
+      <img tabindex="0" src="assets/work/posters/gamedev.jpg" width="1170" height="1463" loading="lazy" alt="Dive Into Game Dev poster with white pixel lettering against a purple arcade grid.">
     </div>
   </section>
   <dialog id="work-reader" aria-labelledby="reader-name">
     <header class="reader-head"><div><h2 id="reader-name"></h2><span id="reader-type"></span></div>
-      <a id="reader-download" download>Download PDF</a><button class="reader-close" type="button" autofocus aria-label="Close case study">×</button>
+      <button class="reader-close" type="button" autofocus aria-label="Close case study">×</button>
       <div class="reader-tabs" aria-label="Tracks views" role="group" hidden><button data-mode="pdf">Case study</button><button data-mode="screens">Screens</button><button data-mode="video">Prototype</button></div>
     </header>
     <div class="reader-scroll" tabindex="0" aria-label="Case study content"></div>
-    <footer class="reader-nav"><button data-step="-1">← Previous project</button><span class="reader-count"></span><button data-step="1">Next project →</button></footer>
+    <footer class="reader-nav"><span class="reader-count"></span></footer>
   </dialog>
 </section>
 <section id="contact" aria-labelledby="contact-title"><div class="contact-intro"><h2 id="contact-title" class="heading" aria-label="Let’s Connect"><span class="heading__script" aria-hidden="true">Let’s</span> <span class="heading__display" aria-hidden="true">CONNECT</span></h2>

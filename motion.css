@@ -38,7 +38,7 @@
 #work-reader .reader-tabs.has-indicator button {background:transparent}
 @media(prefers-reduced-motion:no-preference) {
   html {scroll-behavior:smooth}
-  .motion-indicator.ready {transition:transform var(--dur-base) var(--ease-inout)}
+  .reader-tabs .motion-indicator.ready {transition:transform var(--dur-base) var(--ease-inout)}
 }
 @media(prefers-reduced-motion:reduce) {
   .js .motion-pending {opacity:1}

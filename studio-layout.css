@@ -115,17 +115,12 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
 #work-reader .reader-head,.reader-nav {display:flex;align-items:center;gap:12px;padding:10px clamp(12px,2vw,26px);background:var(--surface)}
 #work-reader .reader-head {position:static;flex-wrap:wrap;border-bottom:1px solid #d6cdd9}
 #reader-type {margin-top:4px}
-#reader-download {margin-left:auto;color:var(--work-ink);text-underline-offset:.2em}
 #work-reader button {border:1px solid #c7bccc;background:var(--surface);color:var(--work-ink);border-radius:var(--corner-radius);padding:6px 10px}
-#work-reader .reader-close {width:44px;height:44px;border:0}
+#work-reader .reader-close {margin-left:auto;width:44px;height:44px;border:0}
 .reader-tabs {display:flex;width:100%;gap:3px}
 .reader-tabs[hidden] {display:none}
 #work-reader .reader-tabs [aria-pressed=true] {background:var(--work-ink);color:white}
-.reader-scroll {overflow:auto;overscroll-behavior:contain;background:#e4dce9;padding:12px;min-width:0}
-.reader-previews {display:flex;justify-content:center;gap:10px;margin:0 auto 14px}
-.reader-previews figure {width:min(25%,125px);min-width:0}
-.reader-previews img {width:100%;height:56px;object-fit:contain;display:block;background:var(--surface);border-radius:var(--corner-radius)}
-.reader-previews figcaption {margin-top:4px;text-align:center}
+.reader-scroll {overflow:auto;overscroll-behavior:contain;background:var(--reader-background);padding:12px;min-width:0}
 .reader-document {max-width:1100px;margin:auto;display:grid;gap:10px}
 .reader-sheet {width:100%;aspect-ratio:16/9;background:linear-gradient(115deg,#fffcfa,#efeaf0,#fffcfa);border-radius:var(--corner-radius)}
 .reader-sheet canvas {border-radius:inherit;display:block;width:100%;height:auto}
@@ -133,7 +128,7 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
 .portrait-pages .reader-sheet {aspect-ratio:390/844}
 .reader-scroll video {display:block;width:100%;height:100%;object-fit:contain;background:var(--ink)}
 .reader-scroll iframe {width:100%;height:95%;border:0}
-.reader-nav {justify-content:space-between;border-top:1px solid #d6cdd9;text-align:center}
+.reader-nav {justify-content:center;border-top:1px solid #d6cdd9;text-align:center}
 @media(max-width:480px){.reader-nav {gap:5px;}#work-reader .reader-head {gap:5px}}
 
 #contact .links a{display:inline-flex;align-items:center;gap:.55em}

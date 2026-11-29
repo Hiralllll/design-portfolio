@@ -77,12 +77,12 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
 @media (hover:hover) {
   .js nav a:hover,.js .links a:hover {text-decoration:none}
   .project-index a:hover::after,.reader-tabs button:hover::after {transform:scaleX(1)}
-  nav a:hover::after,.links a:hover::after,#reader-download:hover::after,.screen-strip figure:hover figcaption::after {transform:scaleX(1)}
+  nav a:hover::after,.links a:hover::after,#reader-download:hover::after {transform:scaleX(1)}
   :is(.study-cta,.links a):hover .motion-arrow {transform:translate(3px,-3px)}
   .project-actions .study-cta:hover {background:var(--work-ink);transform:translateY(calc(var(--lift) * .5))}
   .project-actions .study-cta:hover:active {transform:scale(.97)}
   .reader-nav button:hover,.reader-close:hover {transform:translateY(calc(var(--lift) * .5))}
-  .deck-feature .project-meta > div:hover {translate:0 calc(var(--lift) * .5);border-color:var(--work-ink)}
+  .deck-feature .project-meta > div:hover {translate:0 calc(var(--lift) * .5)}
   .project-meta > div:hover::after {opacity:1}
   .project-meta > div:hover dt {color:var(--work-ink)}
   .hero .portrait:hover {transform:translateY(calc(var(--lift) * 1.5)) rotate(-.6deg)}
@@ -112,4 +112,12 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
   }
   .js nav a::after,.links a::after,#reader-download::after,.screen-strip figcaption::after,.project-index a::after,.reader-tabs button::after {transition:none}
   :where(nav a,.links a,.study-cta,#reader-download,.reader-close,.reader-nav button):focus-visible::before {animation:none}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .poster-grid img {transition:scale var(--dur-base) var(--ease-out)}
+  .poster-grid img:focus-visible {scale:1.08;z-index:1}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .poster-grid img:hover {scale:1.08;z-index:1}
 }
