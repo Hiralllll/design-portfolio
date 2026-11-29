@@ -89,21 +89,30 @@ function updateGalleryFade() {
 }
 onMotionScroll(gallery, updateGalleryFade);
 new ResizeObserver(updateGalleryFade).observe(gallery);
-let dragStart;
-gallery.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return;
-  dragStart = {x:event.clientX, scroll:gallery.scrollLeft};
-  gallery.setPointerCapture(event.pointerId);
-  gallery.classList.add('dragging');
-});
-gallery.addEventListener('dragstart', event => event.preventDefault());
-gallery.addEventListener('pointermove', event => {
-  if (dragStart) gallery.scrollLeft = dragStart.scroll + dragStart.x - event.clientX;
-});
-gallery.addEventListener('lostpointercapture', () => {
-  dragStart = null;
-  gallery.classList.remove('dragging');
-});
+function enableMouseDrag(strip, moveBy) {
+  let lastX;
+  strip.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    lastX = event.clientX;
+    strip.setPointerCapture(event.pointerId);
+    strip.classList.add('dragging');
+  });
+  strip.addEventListener('dragstart', event => event.preventDefault());
+  strip.addEventListener('pointermove', event => {
+    if (lastX === undefined || !strip.hasPointerCapture(event.pointerId)) return;
+    // scrollLeft is pixel-rounded on some browsers. Carry subpixel movement forward.
+    const delta = Math.round(lastX - event.clientX);
+    if (delta) {
+      moveBy(delta);
+      lastX -= delta;
+    }
+  });
+  strip.addEventListener('lostpointercapture', () => {
+    lastX = undefined;
+    strip.classList.remove('dragging');
+  });
+}
+enableMouseDrag(gallery, delta => { gallery.scrollLeft += delta; });
 const dialog = document.querySelector('#work-reader');
 const reader = dialog.querySelector('.reader-scroll');
 const counter = dialog.querySelector('.reader-count');
@@ -331,14 +340,15 @@ function initPosterLoop(strip) {
     });
   }
 
-  strip.addEventListener('scroll', () => {
+  function placeAt(position) {
     if (!step) return;
-    const offset = strip.scrollLeft - step;
-    const count = Math.floor((offset + 1) / step);
-    if (!count) return;
-    rotate(count);
-    strip.scrollLeft -= count * step;
-  }, {passive: true});
+    const count = Math.floor((position - step + 1) / step);
+    if (count) rotate(count);
+    strip.scrollLeft = position - count * step;
+  }
+
+  enableMouseDrag(strip, delta => placeAt(strip.scrollLeft + delta));
+  strip.addEventListener('scroll', () => placeAt(strip.scrollLeft), {passive: true});
 
   strip.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

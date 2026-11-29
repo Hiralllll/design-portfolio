@@ -207,7 +207,8 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
   scrollbar-color: #63765d var(--block-color);
 }
 /* Empty edge tracks leave room to scroll in either direction before rebasing. */
-.poster-grid.looping {overflow-anchor: none; scroll-snap-type: none; scrollbar-width: none}
+.poster-grid.looping {cursor: grab; overflow-anchor: none; scroll-snap-type: none; scrollbar-width: none}
+.poster-grid.looping.dragging {cursor: grabbing; user-select: none}
 .poster-grid.looping::-webkit-scrollbar {display: none}
 .poster-controls {
   --rail: color-mix(in srgb, #63765d 18%, var(--block-color));
