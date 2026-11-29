@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Portfolio type check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/imperialscript/v8/5DCPAKrpzy_H98IV2ISnZBbGrVNfOuPk.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/instrumentsans/v4/pxiTypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr0SZe1Q.woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Imperial+Script&amp;family=Instrument+Sans:wght@400..600&amp;display=swap">
+<link rel="stylesheet" href="studio.css"><style>
+*{box-sizing:border-box}body{margin:0;color:#080808;background:#fffcfa}header{padding:1rem}h1,h2,p{margin:0}h1{font:var(--fw-display) var(--fs-h3)/var(--lh-h3) var(--font-display);text-transform:uppercase}select{font:inherit}iframe{width:100%;height:78vh;display:block;border:0}.viewport{overflow:auto}section{padding:clamp(20px,3vw,44px)}.project-title{margin-top:var(--heading-gap)}dl{max-width:32rem;padding:.5rem 1rem;border:1px solid currentColor;border-radius:6px}dd{margin:0}button{padding:.6em 1em}figcaption{margin-top:.5rem}
+</style></head><body><header><h1>Portfolio type check</h1><label>Review width <select><option>1440</option><option>1024</option><option>768</option><option>360</option></select> px</label></header>
+<div class="viewport"><iframe title="Typography specimens at the selected viewport width"></iframe></div>
+<template id="sample"><h2 class="heading" aria-label="Design Portfolio"><span class="heading__script" aria-hidden="true">Design</span> <span class="heading__display" aria-hidden="true">PORTFOLIO</span></h2>
+<h2 class="project-title">Shapes &amp; Sauces</h2><p class="type-greeting">Hi, I’m Hiral</p><h3 class="type-heading">Mobile screens</h3>
+<p class="type-lead">An illustrated guide to pairing pasta shapes with sauces.</p><p>Body copy uses Instrument Sans for clear, comfortable reading.</p>
+<dl><dt class="type-label">Type</dt><dd class="type-value">Illustration · Print</dd></dl>
+<button type="button">View case study ↗</button> <span class="type-ui type-numeric">Page 02 of 12</span><figcaption>Prototype walkthrough</figcaption></template>
+<script>
+const frame=document.querySelector('iframe'), picker=document.querySelector('select');
+const backgrounds={'Lilac':'#e4dce9','Yellow':'#ffdf98','Blue':'#c7e0f2','Gallery sage':'#d6e1ce','Off-white':'#fffcfa'};
+const panels=Object.entries(backgrounds).map(([name,color])=>'<section style="background:'+color+'"><p class="type-ui">'+name+'</p>'+document.querySelector('template').innerHTML+'</section>').join('');
+frame.srcdoc='<!doctype html><html lang="en"><head>'+document.head.innerHTML+'</head><body>'+panels+'</body></html>';
+function resize(){frame.style.width=picker.value+'px'}
+picker.value=innerWidth<600?'360':'1440';picker.onchange=resize;resize();
+</script></body></html>

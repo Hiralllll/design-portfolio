@@ -1,0 +1,162 @@
+/* The controls occupy a reserved row below the original media, in its original grid cell. */
+.deck-feature > .media-unit:not(.walk-video) {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  min-width: 0;
+}
+#shapes-and-sauces .media-unit { align-self: center; }
+.media-unit { position: relative; }
+.media-unit .deck-image { width: 100%; }
+.media-unit .deck-slide img { object-fit: contain; }
+.media-thumbs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+}
+.media-thumbs button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  padding: 3px;
+  background: var(--surface);
+  color: var(--work-ink);
+  border: 1px solid transparent;
+  border-radius: var(--corner-radius);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.media-thumbs button[aria-pressed="true"] { border-color: currentColor; }
+.media-thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 2px;
+}
+.media-thumbs button:focus-visible { transform: translateY(calc(var(--lift) / 2)); }
+@media (hover: hover) {
+  .media-thumbs button:hover { transform: translateY(calc(var(--lift) / 2)); }
+}
+.media-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .deck-feature > .media-unit:not(.walk-video) { grid-column: 1; grid-row: 3; }
+}
+
+#tracks .phone-frame {
+  position: relative;
+  aspect-ratio: 448 / 894;
+  background: var(--ink);
+}
+.phone-still, .motion-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.motion-poster {
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.phone-frame.played .motion-poster { opacity: 0; }
+.phone-frame.show-still :is(.motion-poster,.media-play),
+.phone-frame.played .media-play,
+#tracks .phone-frame [hidden] { display: none; }
+.media-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 1px solid var(--page-bg);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--page-bg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.media-play span {
+  display: block;
+  width: 15px;
+  height: 16px;
+  margin-left: 3px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.media-play:focus-visible { background: var(--work-ink); }
+@media (hover: hover) {
+  .media-play:hover { background: var(--work-ink); }
+}
+
+.seat-art { position: relative; }
+.seat-tiles {
+  display: none;
+  position: absolute;
+  left: 24.2%;
+  top: 42.9%;
+  width: 47.5%;
+  height: .95%;
+  pointer-events: none;
+}
+.seat-tiles::before, .seat-tiles::after {
+  content: "";
+  position: absolute;
+  width: 8.1%;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.seat-tiles::before { left: 0; }
+.seat-tiles::after { right: 0; background: var(--work-ink); }
+.seat-accept .seat-tiles {
+  background: linear-gradient(to right, #d2d2d2 8.1%, transparent 8.1% 91.9%, #d2d2d2 91.9%);
+}
+.seat-switch .seat-tiles {
+  /* Home exposes “Switch Now!” before any seat map exists. Place the transient
+     pair in the open blue strip just above that control. */
+  left: 56%;
+  top: 71.7%;
+  width: 21%;
+  height: 1.1%;
+}
+.seat-switch .seat-tiles::before, .seat-switch .seat-tiles::after { width: 20%; }
+.seat-switch { --tile-travel: 400%; }
+.seat-accept { --tile-travel: 1135%; }
+@media (prefers-reduced-motion: no-preference) {
+  #tracks-gallery figure:focus-visible .seat-tiles { display: block; }
+  .seat-tiles { animation: seat-detail var(--dur-slow) var(--ease-out) both; }
+  @keyframes seat-detail { 0%,100% { opacity: 0; } 12%,88% { opacity: 1; } }
+  .seat-tiles::before { --travel: var(--tile-travel); --arc: -250%; }
+  .seat-tiles::after { --travel: calc(-1 * var(--tile-travel)); --arc: 250%; }
+  .seat-tiles::before, .seat-tiles::after {
+    animation: seat-trade var(--dur-slow) var(--ease-spring) both;
+  }
+  @keyframes seat-trade {
+    0%, 100% { opacity: 0; transform: translate(0, 0); }
+    14% { opacity: 1; }
+    28%, 77% { opacity: 1; transform: translate(calc(var(--travel) * .5), var(--arc)); }
+    49%, 58% { opacity: 1; transform: translate(var(--travel), 0); }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #tracks-gallery figure:hover .seat-tiles { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-thumbs button { transition: none; }
+  .media-thumbs button:is(:hover,:focus-visible) { transform: none; }
+  .motion-poster { transition: none; }
+}

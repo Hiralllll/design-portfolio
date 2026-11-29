@@ -1,0 +1,115 @@
+/* Focus rings appear immediately; a second stroke expands out to the final offset. */
+:where(a,button,[tabindex]):focus-visible {
+  outline:2px solid var(--work-ink,#665374);
+  outline-offset:3px;
+}
+:where(a[href], button) {cursor:pointer}
+:where(nav a,.links a,#reader-download,.reader-nav button,.reader-close,.reader-tabs button,.study-cta,.screen-strip figcaption,.project-meta > div) {position:relative}
+.js nav a,.js .links a {text-decoration:none}
+.js nav a::after,.links a::after,.screen-strip figcaption::after,#reader-download::after {
+  content:"";position:absolute;inset:auto 0 -.12em;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:left;pointer-events:none;
+  transition:transform var(--dur-fast) var(--ease-out);
+}
+.project-index a::after,.reader-tabs button::after {
+  content:"";position:absolute;inset:auto 18% 4px;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;pointer-events:none;
+  transition:transform var(--dur-fast) var(--ease-out);
+}
+.project-index a:focus-visible::after,.reader-tabs button:focus-visible::after {transform:scaleX(1)}
+.motion-arrow {
+  display:inline-block;
+  transition:transform var(--dur-fast) var(--ease-out);
+}
+.project-actions .study-cta,.reader-nav button,.reader-close {
+  transition:transform var(--dur-fast) var(--ease-out);
+}
+:where(nav a,.links a,.study-cta,#reader-download,.reader-close,.reader-nav button):focus-visible::before {
+  content:"";position:absolute;inset:-3px;border:1px solid currentColor;border-radius:inherit;
+  pointer-events:none;animation:ring-arrival var(--dur-fast) var(--ease-out) backwards;
+}
+@keyframes ring-arrival {from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-visible::after,
+.screen-strip figure:focus-visible figcaption::after {transform:scaleX(1)}
+:is(.study-cta,.links a):focus-visible .motion-arrow {transform:translate(3px,-3px)}
+.project-actions .study-cta:focus-visible {
+  background:var(--work-ink);transform:translateY(calc(var(--lift) * .5));
+}
+.reader-nav button:focus-visible,.reader-close:focus-visible {transform:translateY(calc(var(--lift) * .5))}
+.project-actions .study-cta:active {transform:scale(.97)}
+
+.deck-feature .project-meta > div {
+  position:relative;
+  transition:translate var(--dur-fast) var(--ease-out);
+}
+.project-meta > div::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:0 3px 9px #18161b25;opacity:0;transition:opacity var(--dur-fast) var(--ease-out);
+}
+.deck-feature .project-meta > div:focus-visible {translate:0 calc(var(--lift) * .5);border-color:var(--work-ink)}
+.project-meta > div:focus-visible::after {opacity:1}
+.project-meta > div:focus-visible dt {color:var(--work-ink)}
+.hero .portrait {
+  pointer-events:auto;
+  transform-origin:center bottom;
+  transition:transform var(--dur-base) var(--ease-out);
+}
+.hero .portrait:focus-visible {transform:translateY(calc(var(--lift) * 1.5)) rotate(-.6deg)}
+
+.deck-image {
+  position:relative;isolation:isolate;overflow:visible;
+}
+.deck-image > picture {
+  position:relative;overflow:hidden;border-radius:inherit;
+  transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition:transform var(--dur-base) var(--ease-out),scale var(--dur-slow) var(--ease-out);
+}
+.deck-image:focus-visible > picture {scale:1.03}
+
+.screen-strip figure {
+  transform-origin:center top;
+  transition:translate var(--dur-base) var(--ease-out),scale var(--dur-base) var(--ease-out),opacity var(--dur-fast) var(--ease-out);
+}
+.screen-strip figure:focus-visible {translate:0 calc(var(--lift) * 1.5);scale:1.02}
+.screen-strip figcaption {width:fit-content}
+.screen-strip:has(figure:focus-visible) figure:not(:focus-visible) {opacity:.85}
+
+@media (hover:hover) {
+  .js nav a:hover,.js .links a:hover {text-decoration:none}
+  .project-index a:hover::after,.reader-tabs button:hover::after {transform:scaleX(1)}
+  nav a:hover::after,.links a:hover::after,#reader-download:hover::after,.screen-strip figure:hover figcaption::after {transform:scaleX(1)}
+  :is(.study-cta,.links a):hover .motion-arrow {transform:translate(3px,-3px)}
+  .project-actions .study-cta:hover {background:var(--work-ink);transform:translateY(calc(var(--lift) * .5))}
+  .project-actions .study-cta:hover:active {transform:scale(.97)}
+  .reader-nav button:hover,.reader-close:hover {transform:translateY(calc(var(--lift) * .5))}
+  .deck-feature .project-meta > div:hover {translate:0 calc(var(--lift) * .5);border-color:var(--work-ink)}
+  .project-meta > div:hover::after {opacity:1}
+  .project-meta > div:hover dt {color:var(--work-ink)}
+  .hero .portrait:hover {transform:translateY(calc(var(--lift) * 1.5)) rotate(-.6deg)}
+  .deck-image:hover > picture {scale:1.03}
+  .screen-strip figure:hover {translate:0 calc(var(--lift) * 1.5);scale:1.02}
+  .screen-strip:has(figure:hover) figure:not(:hover,:focus-visible) {opacity:.85}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+  .deck-image:focus-visible > picture {transform:perspective(900px) rotateX(-1deg) rotateY(1deg)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .image-pending {
+    background:linear-gradient(115deg,transparent,#fffcfa70,transparent);
+  }
+  .image-pending.loading-visible {
+    animation:image-glint var(--dur-shimmer) var(--ease-inout) infinite;
+  }
+  @keyframes image-glint {
+    from {clip-path:polygon(-70% 0,-15% 0,-40% 100%,-95% 100%)}
+    to {clip-path:polygon(130% 0,185% 0,160% 100%,105% 100%)}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero .portrait,.deck-image > picture,.project-meta > div,.screen-strip figure,
+  .project-actions .study-cta,.motion-arrow,.reader-close,.reader-nav button {
+    transform:none!important;translate:none!important;scale:none!important;transition:none!important;
+  }
+  .js nav a::after,.links a::after,#reader-download::after,.screen-strip figcaption::after,.project-index a::after,.reader-tabs button::after {transition:none}
+  :where(nav a,.links a,.study-cta,#reader-download,.reader-close,.reader-nav button):focus-visible::before {animation:none}
+}

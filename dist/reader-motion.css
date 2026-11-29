@@ -1,0 +1,39 @@
+/* The native dialog keeps its modal focus trap and top-layer backdrop. */
+#work-reader,
+#work-reader[open] {
+  animation: none;
+  transition: none;
+  opacity: 1;
+  transform: none;
+  transform-origin: top left;
+}
+#work-reader::backdrop {
+  transition: none;
+  background: #18161bbd;
+  backdrop-filter: blur(6px);
+}
+.reader-scroll, .reader-document, .reader-sheet {position: relative}
+.reader-sheet {overflow: hidden}
+.reader-sheet canvas {position: absolute; inset: 0; height: 100%}
+.reader-count {font-variant-numeric: tabular-nums}
+.reader-tabs {position: relative; isolation: isolate}
+#work-reader .reader-tabs [aria-pressed=true] {background: transparent}
+@media (prefers-reduced-motion: no-preference) {
+  #work-reader[open].reader-enter {animation: reader-open var(--dur-swap) var(--ease-out) backwards}
+  #work-reader[open]::backdrop {animation: reader-backdrop var(--dur-base) var(--ease-out) backwards}
+  .reader-sheet:empty::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,transparent 32%,#fff9 50%,transparent 68%);
+    animation: reader-skeleton var(--dur-shimmer) var(--ease-inout) infinite;
+  }
+  .reader-count .reader-roll {display: inline-block; animation: reader-number var(--dur-fast) var(--ease-out)}
+}
+@keyframes reader-open {
+  from {opacity: 0; transform: translate(var(--reader-x),var(--reader-y)) scale(var(--reader-sx),var(--reader-sy))}
+  to {opacity: 1; transform: none}
+}
+@keyframes reader-backdrop {from {opacity: 0} to {opacity: 1}}
+@keyframes reader-skeleton {from {transform: translateX(-100%)} to {transform: translateX(100%)}}
+@keyframes reader-number {from {opacity: 0; transform: translateY(.45em)} to {opacity: 1; transform: none}}
