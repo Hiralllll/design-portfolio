@@ -111,3 +111,39 @@ figcaption,.type-small {color:var(--text-muted)}
 #contact-form label,.type-form-label {font:var(--fw-ui) var(--fs-small)/var(--lh-small) var(--font-body)}
 #contact-form :is(input,textarea),.type-input {font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body)}
 #work-reader .reader-close {font-size:var(--fs-h3)}
+
+/* Mobile hero: the biography and cutout share the bottom row. */
+@media (max-width: 767px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    grid-template-areas: "title title" "greeting greeting" "bio portrait";
+    gap: 0;
+    min-height: 0;
+    padding: clamp(20px, 6vw, 36px) 0 0 5%;
+  }
+
+  .hero .heading {grid-area: title; margin: 0}
+  .hero .intro {display: contents}
+  .hero .intro h2 {grid-area: greeting; margin: .35em 0 clamp(28px, 10vw, 52px)}
+  .hero .intro-copy {
+    grid-area: bio;
+    align-self: start;
+    padding: 0 .4rem clamp(16px, 4vw, 28px) 0;
+  }
+  .hero .intro p {
+    font-size: clamp(.9375rem, 4.15vw, var(--fs-body));
+    line-height: 1.2;
+  }
+  .hero .portrait {
+    grid-area: portrait;
+    position: static;
+    place-self: end;
+    width: 100%;
+    height: auto;
+    max-width: 300px;
+    filter: none;
+  }
+
+  .hero .portrait-shadow {display: none}
+}
