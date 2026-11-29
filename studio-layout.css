@@ -209,9 +209,26 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:white;color:inherit;bor
 /* Empty edge tracks leave room to scroll in either direction before rebasing. */
 .poster-grid.looping {overflow-anchor: none; scroll-snap-type: none; scrollbar-width: none}
 .poster-grid.looping::-webkit-scrollbar {display: none}
-.poster-controls:not([hidden]) {display: flex; align-items: center; gap: 12px}
-.poster-controls input {flex: 1; min-width: 0; margin: 0; height: 32px; accent-color: #43563d; cursor: pointer}
-.poster-controls button {width: 44px; height: 44px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit}
+.poster-controls {
+  --rail: color-mix(in srgb, #63765d 18%, var(--block-color));
+  --thumb: #63765d;
+}
+.poster-controls input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.poster-controls input::-webkit-slider-runnable-track {height: 7px; border-radius: 999px; background: var(--rail)}
+.poster-controls input::-moz-range-track {height: 7px; border-radius: 999px; background: var(--rail)}
+.poster-controls input::-webkit-slider-thumb {appearance: none; width: 25%; height: 7px; border: 0; border-radius: 999px; background: var(--thumb)}
+.poster-controls input::-moz-range-thumb {width: 25%; height: 7px; border: 0; border-radius: 999px; background: var(--thumb)}
+@media (forced-colors: active) {
+  .poster-controls input {appearance: auto}
+}
 .poster-grid.looping::before,
 .poster-grid.looping::after {content: ""}
 .poster-grid.looping::before {order: -1}

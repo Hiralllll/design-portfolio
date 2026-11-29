@@ -352,9 +352,6 @@ function initPosterLoop(strip) {
     rotate(count);
     strip.scrollLeft = step;
   }
-  controls.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => select(Number(button.dataset.step)));
-  });
   slider.addEventListener('input', () => select(Number(slider.value) - 1 - first));
   rotate(0);
   controls.hidden = false;
