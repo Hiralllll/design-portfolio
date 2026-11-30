@@ -242,8 +242,12 @@ function revealAt(target, nodes, trigger) {
 
 // Set up after fonts.ready and restore native shaping when the entrance ends.
 function setupHeadingReveals() {
-  for (const heading of document.querySelectorAll('.heading,.project-title')) {
-    watchMotion(heading, () => {
+  const pending = new Map();
+  function arm(heading) {
+    pending.get(heading)?.();
+    pending.set(heading, watchMotion(heading, () => {
+      pending.delete(heading);
+      if (heading.id === 'work-title') heading.closest('.work-intro').classList.add('index-entered');
       if (motionPreference.matches || !heading.animate) return;
       const display = heading.querySelector('.heading__display');
       // Keep the existing phone behaviour for Anton. Project names use whole words below 600px.
@@ -285,24 +289,31 @@ function setupHeadingReveals() {
       Promise.allSettled(animations.map(a=>a?.finished)).then(()=>{
         if (!display || animateDisplay) target.textContent=original;
       });
-    }, {once:true});
+    }, {once:true}));
   }
+  document.querySelectorAll('.heading,.project-title').forEach(arm);
+  document.querySelector('.work-links').addEventListener('click',event => {
+    const link=event.target.closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const title=document.querySelector(link.hash+' .project-title');
+    if (title && !title.querySelector('.heading-word')) arm(title);
+  });
 }
 
 function setupEntrances() {
   const root=document.documentElement;
   const mark=(selector,kind)=>document.querySelectorAll(selector).forEach(el=>el.dataset.reveal=kind);
-  mark('nav a','nav-entry');
+  mark('body > header nav a','nav-entry');
   mark('.screen-group h3','title-display');
   setupHeadingReveals();
-  mark('.work-intro p,.deck-description,#contact-form label','fade-up');
+  mark('.deck-description,#contact-form label','fade-up');
   mark('.project-block','block');
   // The first cover appears with its section, without a separate reveal delay.
   mark('.deck-feature:not(#lune) .media-unit,.walk-video','image');
   mark('.project-meta > div,.study-cta,.links a,#contact-form button,.swatch','pop');
   mark('.screen-strip figure:nth-child(-n+5)','pop');
   const stagger=motionTime('--stagger');
-  const groups=['nav','.project-meta','.links','#contact-form'];
+  const groups=['body > header nav','.project-meta','.links','#contact-form'];
   for (const selector of groups) document.querySelectorAll(selector).forEach(el=>el.dataset.stagger='');
   document.querySelectorAll('[data-stagger]').forEach(group=>{
     [...group.children].forEach((el,i)=>{
@@ -400,6 +411,8 @@ function setupPageMotion() {
   document.body.append(progress);
   const nav = document.querySelector('nav');
   const sections = [...document.querySelectorAll('.project-block')];
+  const projectLinks = [...document.querySelectorAll('.work-links a')];
+  let currentProject;
   const contact = document.querySelector('#contact');
   const work = document.querySelector('#work');
   const headings = new Set(document.querySelectorAll('.screen-group h3'));
@@ -408,7 +421,7 @@ function setupPageMotion() {
   const visible = new Set();
   const geometry = new Map();
   const activeItems = new Map();
-  let limit, contactMargin, workMargin;
+  let limit, contactMargin, workMargin, navHeight;
   function documentY(node) {
     let y=0;
     for (;node;node=node.offsetParent) y+=node.offsetTop;
@@ -419,10 +432,11 @@ function setupPageMotion() {
       const range = layers.includes(el) && !headings.has(el) ? el.closest('section') : el;
       geometry.set(el,{y:documentY(range),height:range.offsetHeight});
     }
+    navHeight = nav.offsetHeight;
     limit = document.documentElement.scrollHeight-innerHeight;
     contactMargin = parseFloat(getComputedStyle(contact).scrollMarginTop)+2;
     workMargin = parseFloat(getComputedStyle(work).scrollMarginTop)+2;
-    for (const link of document.querySelectorAll('nav a')) {
+    for (const link of nav.querySelectorAll('a')) {
       indicatorBoxes.set(link,{x:link.offsetLeft,y:link.offsetTop,w:link.offsetWidth,h:link.offsetHeight});
     }
     activeItems.clear();
@@ -442,6 +456,19 @@ function setupPageMotion() {
     progress.style.transform='scaleX('+Math.min(1,Math.max(0,y/Math.max(1,limit)))+')';
 
     select(nav,y>=limit-2 || geometry.get(contact).y<=y+contactMargin ? 'contact' : geometry.get(work).y<=y+workMargin ? 'work':'home');
+    // Use the same cached section bounds and scroll frame as the main navigation.
+    const inView = sections.filter(section => {
+      const box = geometry.get(section);
+      return box.y < y + innerHeight && box.y + box.height > y + navHeight;
+    });
+    const current = inView.filter(section => geometry.get(section).y <= y + innerHeight / 2).at(-1) || inView[0];
+    if (current !== currentProject) {
+      currentProject = current;
+      for (const link of projectLinks) {
+        if (current && link.hash === '#'+current.id) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      }
+    }
     if (motionPreference.matches || !desktopDepth.matches) return;
     for (const el of visible) {
       const range=geometry.get(el);
