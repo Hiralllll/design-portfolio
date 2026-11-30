@@ -13,6 +13,10 @@ main{overflow-x:clip;padding:0 clamp(18px,3.3vw,48px) clamp(35px,7vw,96px)}main>
   align-content:center;
   padding-bottom:clamp(40px,5vw,76px);
 }
+/* A phone requesting the desktop layout can still report a touch-first pointer. */
+@media (min-width:768px) and (hover:none) and (pointer:coarse) {
+  .hero-viewport {min-height:auto}
+}
 .hero-viewport > .hero {position:relative;min-width:0}
 .hero{background:var(--blue);aspect-ratio:2.31;min-height:270px;padding:0 5.5%;display:flex;flex-direction:column;justify-content:space-between}.intro{position:relative;z-index:1;padding-bottom:4.5%;width:62%}.intro h2{margin:0 0 .38em}.portrait{position:absolute;right:-1.7%;bottom:0;height:108%;width:38%;object-fit:contain;object-position:right bottom;pointer-events:none;
   filter:drop-shadow(3px 0 0 var(--white)) drop-shadow(-3px 0 0 var(--white))
