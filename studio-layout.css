@@ -261,7 +261,7 @@ body,body>header,.hero,.project-index,.project-block,#contact,
 
 /* Page headings share the section's left padding; the contact accent sits inside the yellow block. */
 .hero .heading {margin:clamp(20px,3vw,44px) 5.5% 0}
-.hero {row-gap:var(--heading-gap)}
+.hero {row-gap:clamp(32px, 3.5vw, 56px)}
 #contact {padding-top:clamp(20px,3vw,44px)}
 #contact .heading {margin-bottom:var(--heading-gap)}
 .project-title {grid-column:1/-1;grid-row:1}

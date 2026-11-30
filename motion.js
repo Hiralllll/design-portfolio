@@ -240,51 +240,52 @@ function revealAt(target, nodes, trigger) {
 
 }
 
-// Called after fonts.ready. Only the three display words are split, and only
-// during their entrance. Native text and shaping take over at rest.
+// Set up after fonts.ready and restore native shaping when the entrance ends.
 function setupHeadingReveals() {
-  const wipe=[{clipPath:'inset(-20% 100% -30% -5%)'},{clipPath:'inset(-20% -5% -30% -5%)'}];
   for (const heading of document.querySelectorAll('.heading,.project-title')) {
-    let played=false;
-    const stop=watchMotion(heading,entry=>{
-      if (!entry.isIntersecting || played) return;
-      played=true;
-      stop();
-      if (phoneViewport.matches || motionPreference.matches || !heading.animate) return;
-      const display=heading.querySelector('.heading__display');
-      const original=display?.textContent;
-      const animations=[];
-      const reset=()=>{
-        for (const a of animations) a?.cancel();
-        if (display) {
-          display.textContent=original;
-          display.classList.remove('heading-mask');
+    watchMotion(heading, () => {
+      if (motionPreference.matches || !heading.animate) return;
+      const display = heading.querySelector('.heading__display');
+      // Keep the existing phone behaviour for Anton. Project names use whole words below 600px.
+      const animateDisplay = display && !phoneViewport.matches;
+      const target = display || heading;
+      const original = target.textContent;
+      const animations = [];
+      if (!display || animateDisplay) {
+        const units = [];
+        const fragment = document.createDocumentFragment();
+        const byWord = !display && matchMedia('(max-width:599px)').matches;
+        target.setAttribute('aria-label', original);
+        for (const part of original.split(/(\s+)/)) {
+          if (!part.trim()) { fragment.append(part); continue; }
+          const word = document.createElement('span');
+          word.className = 'heading-word';
+          word.setAttribute('aria-hidden','true');
+          for (const text of byWord ? [part] : Array.from(part)) {
+            const letter = document.createElement('span');
+            letter.className = 'heading-letter';
+            letter.setAttribute('aria-hidden','true');
+            letter.textContent = text;
+            word.append(letter);
+            units.push(letter);
+          }
+          fragment.append(word);
         }
-      };
-      const safety=setTimeout(reset,3000);
-      if (display) {
-        const parts=Array.from(original);
-        const step=Math.min(motionTime('--stagger-letter'),500/Math.max(1,parts.length-1));
-        const letters=parts.map(text=>{
-          const span=document.createElement('span');
-          span.className='heading-letter';
-          span.textContent=text;
-          return span;
-        });
-        display.replaceChildren(...letters);
-        display.classList.add('heading-mask');
-        letters.forEach((el,i)=>animations.push(scrollEntranceAnimation(el,[
-          {opacity:0,transform:'translateY(58%) scale(.91)'},{opacity:1,transform:'none'}
-        ],motionTime('--dur-title')*.75,motionEase('--ease-spring'),step*i)));
-        animations.push(scrollEntranceAnimation(heading.querySelector('.heading__script'),wipe,
-          motionTime('--dur-title'),motionEase('--ease-inout'),motionTime('--delay-accent')));
-      } else {
-        animations.push(scrollEntranceAnimation(heading,[
-          {...wipe[0],transform:'scale(1.04)'},{...wipe[1],transform:'none'}
-        ],motionTime('--dur-title'),motionEase('--ease-inout')));
+        target.replaceChildren(fragment);
+        const stagger = motionTime(display ? '--stagger-letter' : '--stagger-project-letter');
+        const step = Math.min(stagger,(display ? 500 : motionTime('--project-stagger-cap')) / Math.max(1,units.length-1));
+        const start = display ? 'translateY(58%) scale(.91)' : 'translateY(40%)';
+        units.forEach((el,i) => animations.push(motionAnimate(el,[
+          {opacity:0,transform:start},{opacity:1,transform:'none'}
+        ],display ? motionTime('--dur-title')*.75 : motionTime('--dur-project-letter'),motionEase('--ease-spring'),step*i)));
       }
-      Promise.allSettled(animations.map(a=>a?.finished)).then(()=>{clearTimeout(safety);reset()});
-    });
+      if (display) animations.push(motionAnimate(heading.querySelector('.heading__script'),[
+        {opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'none'}
+      ],motionTime('--dur-page-accent'),motionEase('--ease-spring'),motionTime('--delay-accent')));
+      Promise.allSettled(animations.map(a=>a?.finished)).then(()=>{
+        if (!display || animateDisplay) target.textContent=original;
+      });
+    }, {once:true});
   }
 }
 

@@ -1,16 +1,16 @@
 :root {
   --font-display: "Anton", "Anton Fallback", Impact, sans-serif; /* Page words and subheadings. */
-  --font-script: "Imperial Script", "Script Fallback", "Snell Roundhand", cursive; /* Page accents, project names and greeting. */
+  --font-script: "Libre Caslon Display", "Libre Caslon Text", Georgia, "Times New Roman", serif; /* Page accents, project names and greeting. */
   --font-body: "Instrument Sans", "Body Fallback", system-ui, -apple-system, "Segoe UI", sans-serif; /* Prose and controls. */
   --fw-body: 400; /* Regular text. */
   --fw-ui: 500; /* Controls. */
   --fw-strong: 600; /* Emphasis and selection. */
   --fw-display: 400; /* Native Anton weight. */
-  --fw-script: 400; /* Native Imperial Script weight. */
+  --fw-script: 400; /* Accent words and project names. */
   --fs-hero: clamp(4.25rem, 11vw, 10rem); /* Page word. */
-  --fs-script: clamp(2.5rem, 5.8vw, 5.75rem); /* Page accent. */
-  --fs-greeting: clamp(2.5rem, 4vw, 3.5rem); /* Hero greeting. */
-  --fs-project: clamp(4rem, 9vw, 8.5rem); /* Project name. */
+  --fs-script: clamp(2.5rem, 5.4vw, 5.25rem); /* Page accent. */
+  --fs-greeting: clamp(2.25rem, 3.6vw, 3.25rem); /* Hero greeting. */
+  --fs-project: clamp(3.5rem, 8vw, 7.5rem); /* Project name. */
   --fs-h3: clamp(1.75rem, 2.8vw, 2.5rem); /* Subheading. */
   --fs-lead: clamp(1.25rem, 1.8vw, 1.5rem); /* Introductory copy. */
   --fs-body: 1.0625rem; /* Body and fields. */
@@ -18,7 +18,7 @@
   --fs-small: .875rem; /* Captions and helper text. */
   --fs-label: .75rem; /* Short uppercase labels only. */
   --lh-display: .92; /* Anton page heading. */
-  --lh-script: 1.05; /* Imperial Script. */
+  --lh-script: 1.08; /* Libre Caslon Display. */
   --lh-h3: 1; /* Anton subheading. */
   --lh-lead: 1.4; /* Lead paragraph. */
   --lh-body: 1.55; /* Body paragraph. */
@@ -30,8 +30,8 @@
   --ls-nav: .04em; /* Navigation tracking. */
   --ls-label: .08em; /* Label tracking. */
   --heading-gap: clamp(12px, 1.5vw, 22px); /* Shared heading-to-content gap. */
-  --heading-overlap: .18em; /* Overlap measured at the script size. */
-  --heading-indent: .04em; /* Align the first script stroke. */
+  --heading-overlap: .075em; /* Overlap measured at the script size. */
+  --heading-indent: .03em; /* Align the first script stroke. */
   --space-paragraph: 1em; /* Paragraph separation. */
   --measure-body: 60ch; /* Paragraph measure. */
   --measure-lead: 38ch; /* Project description measure. */
@@ -39,7 +39,9 @@
 }
 
 @font-face {font-family:"Anton Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:67.36%;ascent-override:175.19%;descent-override:48.99%;line-gap-override:0%}
-@font-face {font-family:"Script Fallback";src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:81.41%;ascent-override:108.10%;descent-override:40.54%;line-gap-override:0%}
+@font-face {font-family:"Libre Caslon Display";src:url("assets/fonts/libre-caslon-display-400.woff2") format("woff2");font-weight:400;font-display:swap}
+/* Map the Georgia slot to a local, metric-adjusted face during the swap. */
+@font-face {font-family:Georgia;src:local("Georgia"),local("Liberation Serif");font-weight:400;size-adjust:91.87%;ascent-override:105.58%;descent-override:29.39%;line-gap-override:0%}
 @font-face {font-family:"Body Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:101.69%;ascent-override:95.39%;descent-override:24.58%;line-gap-override:0%}
 body {
   font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body);
@@ -54,31 +56,42 @@ p {max-width:var(--measure-body); text-wrap:pretty}
 p + p {margin-block-start:var(--space-paragraph)}
 h1,h2,h3,h4 {text-wrap:balance;overflow-wrap:break-word;hyphens:manual}
 h1,h2,h3,h4,p {letter-spacing:var(--ls-normal)}
-/* Script hairlines need size and their natural weight. Use script only for the
+/* Use the decorative serif only for the
    paired accent, project name and greeting. Keep Anton headings short (up to
    three words where the copy allows). All other text uses Instrument Sans. */
 .heading {margin:0;position:relative;text-align:left}
 .heading__script,.project-title,.intro h2,.type-greeting {
-  font:var(--fw-script) var(--fs-script)/var(--lh-script) var(--font-script);
-  letter-spacing:0;text-transform:none;
+  font:normal var(--fw-script) var(--fs-script)/var(--lh-script) var(--font-script);
+  font-optical-sizing:auto;font-kerning:normal;font-synthesis:none;
+  letter-spacing:0;text-transform:none;padding-block:.08em;color:var(--text);
 }
-.heading__script {display:block;position:relative;z-index:2;top:calc(var(--heading-overlap) / 3);margin-inline-start:var(--heading-indent);margin-block-end:calc(-1 * var(--heading-overlap))}
+.heading__script {display:block;position:relative;z-index:2;margin-inline-start:var(--heading-indent);margin-block-end:calc(-1 * var(--heading-overlap))}
 .heading__display {
   display:block;font:var(--fw-display) var(--fs-hero)/var(--lh-display) var(--font-display);
   letter-spacing:var(--ls-display);text-transform:uppercase;white-space:nowrap;
 }
+.heading-word {display:inline-block;white-space:nowrap;clip-path:inset(-15% -.1em 0)}
+.project-title .heading-word {clip-path:inset(-.15em -.1em)}
 .heading-letter {display:inline-block}
 .heading-mask {clip-path:inset(-15% -3% 0)}
-.project-title {font-size:var(--fs-project);padding-block:.1em;margin:0;white-space:nowrap}
+.project-title {font-size:var(--fs-project);margin:0;white-space:nowrap}
 .hero .intro h2,.type-greeting {font-size:var(--fs-greeting)}
-.hero .intro h2 {margin-block-end:var(--heading-gap)}
-.screen-group h3,#work-reader h2,.type-heading {
+/* 8vw and 5.4vw respectively cross 4rem at these viewport widths. */
+@media (width > 50rem) {.project-title {letter-spacing:-.01em}}
+@media (width > 74.074rem) {.heading__script {letter-spacing:-.01em}}
+.hero .intro h2 {margin-block-end:.2em}
+.hero .intro-copy p + p {margin-block-start:.5em}
+.screen-group h3,.type-heading {
+  font:normal var(--fw-script) var(--fs-h3)/var(--lh-script) var(--font-script);
+  letter-spacing:0;text-transform:none;
+}
+#work-reader h2 {
   font:var(--fw-display) var(--fs-h3)/var(--lh-h3) var(--font-display);
   letter-spacing:var(--ls-h3);text-transform:uppercase;
 }
 @media (min-width:901px) and (max-width:1100px) {:root{--fs-hero:clamp(4.25rem,9.5vw,10rem)}}
 @media (min-width:600px) and (max-width:900px) {:root{--fs-hero:clamp(4.25rem,12vw,10rem)}}
-@media (max-width:767px) {.project-title {white-space:normal;line-height:1;word-break:normal}}
+@media (max-width:767px) {.project-title {white-space:normal;word-break:normal;line-height:1}}
 .hero .intro p,.deck-description,.type-lead {
   font:var(--fw-body) var(--fs-lead)/var(--lh-lead) var(--font-body);
   text-wrap:pretty;
@@ -111,6 +124,11 @@ figcaption,.type-small {color:var(--text-muted)}
 #contact-form :is(input,textarea),.type-input {font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body)}
 #work-reader .reader-close {font-size:var(--fs-h3)}
 
+/* Move the two text groups within the hero, keeping their internal spacing. */
+.hero {--hero-text-shift:clamp(6px, .8vw, 12px)}
+.hero .heading {inset-block-start:calc(-1 * var(--hero-text-shift))}
+.hero .intro {inset-block-start:var(--hero-text-shift)}
+
 /* Mobile hero: the biography and cutout share the bottom row. */
 @media (max-width: 767px) {
   .hero {
@@ -124,7 +142,8 @@ figcaption,.type-small {color:var(--text-muted)}
 
   .hero .heading {grid-area: title; margin: 0}
   .hero .intro {display: contents}
-  .hero .intro h2 {grid-area: greeting; margin: .35em 0 clamp(28px, 10vw, 52px)}
+  .hero .intro :is(h2,.intro-copy) {position:relative;inset-block-start:var(--hero-text-shift)}
+  .hero .intro h2 {grid-area: greeting; margin: .85em 0 .35em}
   .hero .intro-copy {
     grid-area: bio;
     align-self: start;

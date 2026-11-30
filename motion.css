@@ -6,6 +6,10 @@
   --dur-base: 320ms;
   --dur-slow: 640ms;
   --dur-title: 800ms;
+  --dur-project-letter: 500ms;
+  --stagger-project-letter: 24ms;
+  --project-stagger-cap: 400ms;
+  --dur-page-accent: 600ms;
   --dur-heading: 480ms;
   --ease-heading: cubic-bezier(.25,1.18,.48,1);
   --dur-image: calc(var(--dur-title) * 1.125);
