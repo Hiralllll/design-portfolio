@@ -222,7 +222,7 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:var(--white);color:inhe
 /* One full poster per slide, with controls outside the artwork. */
 .poster-show {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(2px,1vw,12px);align-items:center;width:min(100%,calc(84vh + 100px));margin-inline:auto}
 .poster-grid {position:relative;isolation:isolate;grid-area:1/2;display:grid;place-items:center;aspect-ratio:7/5}
-.poster-card {grid-area:1/1;width:56%;aspect-ratio:4/5;border-radius:clamp(8px,1.5vw,16px);position:relative;z-index:2;cursor:default}
+.poster-card {grid-area:1/1;width:56%;aspect-ratio:4/5;border-radius:clamp(8px,1.5vw,16px);position:relative;z-index:2;cursor:pointer}
 .poster-card img {display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .poster-card[hidden] {display:none}
 .poster-card[data-slot="left"],.poster-card[data-slot="right"] {z-index:1;cursor:pointer}
@@ -246,12 +246,12 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:var(--white);color:inhe
 .poster-dots button {width:28px;height:32px}
 .poster-dots button::after {content:"";display:block;margin:auto;width:8px;height:8px;border:1px solid currentColor;border-radius:50%}
 .poster-dots button[aria-current="true"]::after {background:currentColor}
-.screen-open {display:block;border-radius:12px;cursor:zoom-in}
+.screen-open {display:block;border-radius:12px;cursor:pointer}
 #screen-viewer {width:fit-content;max-width:94vw;padding:12px;border:1px solid var(--border-box);border-radius:12px;background:var(--bg);color:var(--text);overflow:auto}
 #screen-viewer figure {text-align:center}
-#screen-viewer img {display:block;max-width:100%;width:auto;height:auto;max-height:76dvh;margin:auto;border-radius:8px}
+#screen-viewer img {display:block;max-width:100%;width:auto;height:auto;max-height:min(76dvh, max(80px, calc(90dvh - 108px)));margin:auto;border-radius:8px}
 #screen-viewer figcaption {padding-top:8px;color:var(--text-muted)}
-#screen-viewer button {position:absolute;top:6px;right:6px;width:40px;height:40px;border:1px solid var(--border-box);border-radius:50%;color:var(--btn-text);background:var(--btn-bg);font-size:1.4rem}
+#screen-viewer button {display:block;margin:0 0 8px auto;width:40px;height:40px;border:1px solid var(--border-box);border-radius:50%;color:var(--btn-text);background:var(--btn-bg);font-size:1.4rem}
 #screen-viewer::backdrop {background:var(--backdrop);backdrop-filter:blur(6px)}
 
 body,body>header,.hero,.project-index,.project-block,#contact,

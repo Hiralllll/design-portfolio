@@ -12,20 +12,20 @@ function initPosterShow(show) {
     slides.forEach((slide, i) => {
       slide.hidden = i !== index && i !== previous && i !== next;
       slide.dataset.slot = i === previous ? 'left' : i === next ? 'right' : 'center';
-      slide.disabled = i === index;
+      slide.setAttribute('aria-haspopup', 'dialog');
       slide.setAttribute('aria-label', dots[i].getAttribute('aria-label'));
     });
     updateDots();
   }
   slides.forEach((slide, i) => slide.addEventListener('click', () => {
-    const keyboardFocus = slide.matches(':focus-visible');
     advance(i - index);
-    if (keyboardFocus) dots[i].focus({preventScroll:true});
+    openImageViewer(slide.querySelector('img'), dots[i].getAttribute('aria-label').replace(/^Show /, ''));
+    clearTimeout(timer);
   }));
 
   function schedule() {
     clearTimeout(timer);
-    if (visible && !reducedMotion.matches && !document.hidden)
+    if (visible && !reducedMotion.matches && !document.hidden && !screenViewer.open)
       timer = setTimeout(() => advance(1), 5000);
   }
   function advance(delta) {
@@ -44,6 +44,7 @@ function initPosterShow(show) {
     if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();advance(event.key === 'ArrowRight' ? 1 : -1);
   });
+  screenViewer.addEventListener('close', schedule);
   document.addEventListener('visibilitychange',schedule);
   reducedMotion.addEventListener('change',schedule);
   new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; schedule();}).observe(stage);

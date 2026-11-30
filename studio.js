@@ -118,12 +118,16 @@ gallery.addEventListener('click', event => {
   const link = event.target.closest('.screen-open');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  const image = screenViewer.querySelector('img');
-  image.src = link.href;
-  image.alt = link.querySelector('img').alt;
-  screenViewer.querySelector('figcaption').textContent = link.nextElementSibling.textContent;
-  screenViewer.showModal();
+  openImageViewer(link.querySelector('img'), link.nextElementSibling.textContent, link.href);
 });
+
+function openImageViewer(source, caption, url = source.currentSrc || source.src) {
+  const image = screenViewer.querySelector('img');
+  image.src = url;
+  image.alt = source.alt;
+  screenViewer.querySelector('figcaption').textContent = caption;
+  screenViewer.showModal();
+}
 screenViewer.querySelector('button').onclick = () => screenViewer.close();
 screenViewer.addEventListener('click', event => {
   if (event.target !== screenViewer) return;
