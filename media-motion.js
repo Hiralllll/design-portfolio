@@ -145,30 +145,84 @@ function initMediaMotion() {
   }
 }
 
+const seekableCopies = new Map();
 function addPosterControl(stage, video) {
-  const poster = new Image();
-  poster.src = video.poster;
-  poster.alt = '';
-  poster.className = 'motion-poster';
-  const play = document.createElement('button');
-  play.type = 'button';
-  play.className = 'media-play';
-  play.dataset.once = 'pulse';
-  play.setAttribute('aria-label', 'Play Tracks seat-swap walkthrough');
-  const icon = document.createElement('span');
-  icon.setAttribute('aria-hidden', 'true');
-  play.append(icon);
-  stage.append(poster, play);
-  play.addEventListener('click', () => {
-    // Always leave the native controls usable if the browser rejects play().
-    video.play().catch(() => {
-      stage.classList.add('played');
-      video.focus({preventScroll:true});
-    });
+  const player = document.createElement('div');
+  player.className = 'tracks-player';
+  stage.before(player);
+  player.append(stage, document.querySelector('#tracks-controls').content.cloneNode(true));
+  const controls = player.querySelector('.tracks-controls');
+  const toggle = controls.querySelector('.playback-toggle');
+  const seek = controls.querySelector('input');
+  const time = controls.querySelector('.playback-time');
+  const expand = controls.querySelector('.playback-expand');
+  const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
+
+  function sync() {
+    const ready = Number.isFinite(video.duration) && video.duration > 0;
+    toggle.textContent = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause';
+    seek.disabled = !ready;
+    if (ready) {
+      seek.max = video.duration;
+      seek.value = video.currentTime;
+      seek.setAttribute('aria-valuetext',clock(video.currentTime)+' of '+clock(video.duration));
+    }
+    time.textContent = clock(video.currentTime) + (ready ? ' / '+clock(video.duration) : '');
+  }
+  function nativeControls() {
+    video.controls = true;
+    controls.hidden = true;
+    video.removeEventListener('click',togglePlayback);
+  }
+  function togglePlayback() {
+    if (video.paused) video.play().catch(error => {if (error.name !== 'AbortError') nativeControls()});
+    else video.pause();
+  }
+  toggle.addEventListener('click',togglePlayback);
+  video.addEventListener('click',togglePlayback);
+  let pendingSeek = null;
+  seek.addEventListener('input', async () => {
+    const target = Number(seek.value);
+    if (pendingSeek !== null) { pendingSeek = target; return; }
+    if (video.seekable.length && video.seekable.end(video.seekable.length - 1) >= target) {
+      video.currentTime = target;
+      return;
+    }
+    // Some static preview servers ignore byte ranges. A local copy lets the browser seek.
+    const url = video.currentSrc || video.src;
+    pendingSeek = target;
+    const resume = !video.paused;
+    try {
+      if (!seekableCopies.has(url)) seekableCopies.set(url, fetch(url).then(response => {
+        if (!response.ok) throw new Error('Video unavailable');
+        return response.blob();
+      }).then(blob => URL.createObjectURL(blob)));
+      const copy = await seekableCopies.get(url);
+      if (!player.isConnected) return;
+      video.addEventListener('loadedmetadata', () => {
+        video.currentTime = pendingSeek;
+        pendingSeek = null;
+        if (resume) video.play().catch(nativeControls);
+      }, {once:true});
+      video.src = copy;
+    } catch {
+      pendingSeek = null;
+      seekableCopies.delete(url);
+      nativeControls();
+    }
   });
-  video.addEventListener('playing', () => {
-    if (document.activeElement === play) video.focus({preventScroll:true});
-    stage.classList.add('played');
+  for (const event of ['loadedmetadata','durationchange','timeupdate','play','pause','ended']) video.addEventListener(event,sync);
+  expand.hidden = !player.requestFullscreen || !document.fullscreenEnabled;
+  expand.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === player) await document.exitFullscreen();
+      else await player.requestFullscreen();
+    } catch { nativeControls(); }
   });
-  video.addEventListener('ended', () => stage.classList.remove('played'));
+  player.addEventListener('fullscreenchange',() => expand.setAttribute('aria-label',
+    document.fullscreenElement === player ? 'Exit fullscreen' : 'Enter fullscreen'));
+  video.addEventListener('error',nativeControls);
+  video.preload = 'metadata';
+  video.controls = false;
+  sync();
 }

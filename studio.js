@@ -169,16 +169,32 @@ function releaseReader() {
   reader.scrollTop = 0;
 }
 
+// A deck owns its document and rendered pages for the lifetime of this tab.
+const deckCache = new Map();
+async function loadDeck(url) {
+  const pdfjs = await import('./assets/pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = './assets/pdfjs/pdf.worker.min.mjs';
+  return pdfjs.getDocument(url).promise;
+}
+
 async function displayPdf(url, portrait, signal) {
-  const pages = document.createElement('div');
-  pages.className = 'reader-document' + (portrait ? ' portrait-pages' : '');
-  const total = portrait ? workProjects[activeProject].screenCount : workProjects[activeProject].pages;
-  for (let n = 1; n <= total; n++) {
-    const sheet = document.createElement('div');
-    sheet.className = 'reader-sheet';
-    sheet.dataset.page = n;
-    pages.append(sheet);
+  const project = workProjects[activeProject];
+  const total = portrait ? project.screenCount : project.pages;
+  let deck = deckCache.get(url);
+  if (!deck) {
+    const pages = document.createElement('div');
+    pages.className = 'reader-document' + (portrait ? ' portrait-pages' : '');
+    for (let n = 1; n <= total; n++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'reader-sheet';
+      sheet.dataset.page = n;
+      pages.append(sheet);
+    }
+    deck = {pages, pdf:loadDeck(url), pending:new Map()};
+    deckCache.set(url,deck);
+    deck.pdf.catch(() => {if (deckCache.get(url) === deck) deckCache.delete(url)});
   }
+  const pages = deck.pages;
   reader.append(pages);
   const sheets = [...pages.children];
   // All sheets in a deck use the same aspect ratio. Cache their geometry
@@ -236,29 +252,42 @@ async function displayPdf(url, portrait, signal) {
     counter.textContent = total + ' pages';
   }
   try {
-    // Vendored PDF.js 5.6.205, fetched only on opening a PDF.
-    const pdfjs = await import('./assets/pdfjs/pdf.min.mjs');
+    const pdf = await deck.pdf;
     if (signal.aborted) return;
-    pdfjs.GlobalWorkerOptions.workerSrc = './assets/pdfjs/pdf.worker.min.mjs';
-    const task = pdfjs.getDocument(url);
-    signal.addEventListener('abort', () => { task.destroy().catch(() => {}); }, {once:true});
-    const pdf = await task.promise;
-    if (signal.aborted) return;
-    for (const sheet of sheets) {
-      subscriptions.push(watchMotion(sheet, () => paint(sheet).catch(fallback), {once:true}));
+    function requestPage(sheet) {
+      if (sheet.firstChild) return;
+      if (!deck.pending.has(sheet)) {
+        const width = Math.max(1,sheet.clientWidth) * Math.min(devicePixelRatio,3);
+        deck.pending.set(sheet, paint(sheet,width).finally(() => deck.pending.delete(sheet)));
+      }
+      deck.pending.get(sheet).catch(fallback);
     }
-    async function paint(sheet) {
+    requestPage(sheets[0]);
+    for (const sheet of sheets.slice(1)) {
+      if (!sheet.firstChild) subscriptions.push(watchMotion(sheet, () => requestPage(sheet), {once:true}));
+    }
+    async function paint(sheet,width) {
       const page = await pdf.getPage(Number(sheet.dataset.page));
-      if (signal.aborted) return;
-      const width = sheet.clientWidth * Math.min(devicePixelRatio,3);
       const viewport = page.getViewport({scale:width / page.getViewport({scale:1}).width});
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       canvas.setAttribute('role','img');
-      canvas.setAttribute('aria-label',workProjects[activeProject].title + ', page ' + sheet.dataset.page);
+      canvas.setAttribute('aria-label',project.title + ', page ' + sheet.dataset.page);
       await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-      if (!signal.aborted) sheet.append(canvas);
+      sheet.append(canvas);
+      // Keep the cover ready to paint. Store other visited pages as compressed images.
+      if (sheet !== sheets[0]) canvas.toBlob(async blob => {
+        if (!blob) return;
+        const image = new Image();
+        image.src = URL.createObjectURL(blob);
+        image.alt = canvas.getAttribute('aria-label');
+        try {
+          await image.decode();
+          canvas.replaceWith(image);
+          canvas.width = canvas.height = 0;
+        } catch { URL.revokeObjectURL(image.src); }
+      });
     }
   } catch { fallback(); }
 }
@@ -276,7 +305,8 @@ function renderView(index, mode) {
   dialog.style.setProperty('--reader-background', `var(${project.colour})`);
   if (!tabs.hidden) moveIndicator(tabs, tabButtons.find(tab => tab.dataset.mode === mode));
   if (mode === 'video') {
-    reader.innerHTML = `<video controls playsinline preload="none" width="448" height="894" poster="${project.poster}" src="${assetRoot}${project.video}" aria-label="Tracks seat-swap prototype walkthrough"></video>`;
+    reader.innerHTML = `<div class="reader-player"><div class="phone-frame"><video controls playsinline preload="none" width="448" height="894" poster="${project.poster}" src="${assetRoot}${project.video}" aria-label="Tracks seat-swap prototype walkthrough"></video></div></div>`;
+    addPosterControl(reader.querySelector(".phone-frame"), reader.querySelector("video"));
     counter.textContent = 'Prototype';
     return;
   }
@@ -294,7 +324,7 @@ function openView(index, mode = 'pdf', direction = 1) {
   const from = opener.getBoundingClientRect();
   dialog.showModal();
   renderView(index, mode);
-  if (!reducedMotion.matches) {
+  if (!reducedMotion.matches && !reader.querySelector('.reader-sheet:first-child canvas')) {
     const to = dialog.getBoundingClientRect();
     dialog.style.setProperty('--reader-x', (from.left - to.left) + 'px');
     dialog.style.setProperty('--reader-y', (from.top - to.top) + 'px');

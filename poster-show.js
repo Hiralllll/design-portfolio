@@ -12,13 +12,18 @@ function initPosterShow(show) {
     slides.forEach((slide, i) => {
       slide.hidden = i !== index && i !== previous && i !== next;
       slide.dataset.slot = i === previous ? 'left' : i === next ? 'right' : 'center';
-      slide.setAttribute('aria-haspopup', 'dialog');
-      slide.setAttribute('aria-label', dots[i].getAttribute('aria-label'));
+      if (i === index) slide.setAttribute('aria-haspopup', 'dialog');
+      else slide.removeAttribute('aria-haspopup');
+      const label = dots[i].getAttribute('aria-label');
+      slide.setAttribute('aria-label', i === index ? label.replace(/^Show /, 'Enlarge ') : label);
     });
     updateDots();
   }
   slides.forEach((slide, i) => slide.addEventListener('click', () => {
-    advance(i - index);
+    if (i !== index) {
+      advance(i - index);
+      return;
+    }
     openImageViewer(slide.querySelector('img'), dots[i].getAttribute('aria-label').replace(/^Show /, ''));
     clearTimeout(timer);
   }));

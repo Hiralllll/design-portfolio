@@ -107,3 +107,22 @@
   .media-thumbs button:is(:hover,:focus-visible) { transform: none; }
   .motion-poster { transition: none; }
 }
+
+/* Playback controls sit below the walkthrough so the prototype stays readable. */
+.tracks-player {min-width:0}
+.tracks-controls {
+  display:flex;align-items:center;gap:6px;margin-top:8px;padding:4px 8px;
+  background:var(--bg);color:var(--text);border:1px solid var(--border-box);border-radius:var(--corner-radius);
+}
+.tracks-controls[hidden],.tracks-controls button[hidden] {display:none}
+.tracks-controls input {flex:1;min-width:24px;width:100%;height:36px;accent-color:var(--accent);cursor:pointer}
+.tracks-controls .playback-time {white-space:nowrap;font-size:var(--fs-small);font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.tracks-controls button,#work-reader .tracks-controls button {background:transparent;color:var(--text);border:0;min-height:40px;padding:0 3px}
+.tracks-controls .playback-toggle {min-width:5ch}
+.playback-expand svg {display:block;width:20px;height:20px}
+.reader-player {max-width:min(100%,34vh);margin:auto}
+.reader-player video {height:auto;width:100%}
+.tracks-player:fullscreen {display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:12px}
+.tracks-player:fullscreen .phone-frame {min-height:0;max-height:calc(100% - 60px);height:100%;width:auto;max-width:100%;aspect-ratio:448/894}
+.tracks-player:fullscreen .phone-frame video {width:100%;height:100%;object-fit:contain}
+.tracks-player:fullscreen .tracks-controls {width:min(100%,480px)}

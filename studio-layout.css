@@ -1,11 +1,19 @@
 :root{--corner-radius:6px;--contact-yellow:var(--block-yellow);--work-lilac:var(--block-lilac);--page-bg:var(--bg);--blue:var(--block-blue);color:var(--text);background:var(--bg)}
 *{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}body{border:clamp(3px,.65vw,7px) solid var(--frame-colour)}button,a{color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;--frame:clamp(3px,.65vw,7px);--nav-height:clamp(58px,8.5vw,100px);padding-top:calc(var(--nav-height) + clamp(28px,4.5vw,62px))}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;--frame:clamp(3px,.65vw,7px);--nav-height:clamp(58px,8.5vw,100px);--page-top:calc(var(--nav-height) + clamp(28px,4.5vw,62px));padding-top:var(--page-top)}
 body>header{position:fixed;z-index:10;inset:var(--frame) var(--frame) auto;background:var(--page-bg)}
 body>header::before{content:"";position:absolute;bottom:100%;left:calc(-1 * var(--frame));right:calc(-1 * var(--frame));height:var(--frame);background:var(--frame-colour)}
 nav,main{max-width:1440px;margin:auto}nav{display:flex;align-items:center;gap:.9em;height:var(--nav-height);padding:0 clamp(16px,3.4vw,48px);}nav a{text-decoration:none;}nav .name{margin-right:auto}
 main{overflow-x:clip;padding:0 clamp(18px,3.3vw,48px) clamp(35px,7vw,96px)}main>section{position:relative;margin-bottom:clamp(40px,5vw,76px);scroll-margin-top:calc(var(--nav-height) + var(--frame) + clamp(30px,4vw,60px))}main>section:last-child{margin-bottom:0}
 
+/* Reserve the opening viewport while keeping the hero card at its natural height. */
+.hero-viewport {
+  min-height:calc(100dvh - var(--page-top));
+  display:grid;
+  align-content:center;
+  padding-bottom:clamp(40px,5vw,76px);
+}
+.hero-viewport > .hero {position:relative;min-width:0}
 .hero{background:var(--blue);aspect-ratio:2.31;min-height:270px;padding:0 5.5%;display:flex;flex-direction:column;justify-content:space-between}.intro{position:relative;z-index:1;padding-bottom:4.5%;width:62%}.intro h2{margin:0 0 .38em}.portrait{position:absolute;right:-1.7%;bottom:0;height:108%;width:38%;object-fit:contain;object-position:right bottom;pointer-events:none;
   filter:drop-shadow(3px 0 0 var(--white)) drop-shadow(-3px 0 0 var(--white))
          drop-shadow(0 3px 0 var(--white)) drop-shadow(0 -3px 0 var(--white));
