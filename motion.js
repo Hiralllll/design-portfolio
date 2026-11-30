@@ -299,7 +299,7 @@ function setupEntrances() {
   // The first cover appears with its section, without a separate reveal delay.
   mark('.deck-feature:not(#lune) .media-unit,.walk-video','image');
   mark('.project-meta > div,.study-cta,.links a,#contact-form button,.swatch','pop');
-  mark('.screen-strip figure:nth-child(-n+5),.poster-grid img:nth-child(-n+3)','pop');
+  mark('.screen-strip figure:nth-child(-n+5)','pop');
   const stagger=motionTime('--stagger');
   const groups=['nav','.project-meta','.links','#contact-form'];
   for (const selector of groups) document.querySelectorAll(selector).forEach(el=>el.dataset.stagger='');
@@ -337,7 +337,7 @@ function setupEntrances() {
     [hero.querySelector('.intro h2'),photoStart+copyStep],[hero.querySelector('.intro-copy'),photoStart+2*copyStep]
   ]);
   // Observe the stationary strips so only vertical entry triggers their reveals.
-  for (const row of document.querySelectorAll('.screen-strip,.poster-grid')) {
+  for (const row of document.querySelectorAll('.screen-strip')) {
     group(row,[...row.querySelectorAll('[data-reveal="pop"]')].map((el,i)=>[el,i*stagger]));
   }
   for (const el of document.querySelectorAll('[data-reveal]')) {

@@ -143,7 +143,6 @@ function initMediaMotion() {
     }, {passive:true});
     preloadNext();
   }
-  addSeatMotifs();
 }
 
 function addPosterControl(stage, video) {
@@ -172,23 +171,4 @@ function addPosterControl(stage, video) {
     stage.classList.add('played');
   });
   video.addEventListener('ended', () => stage.classList.remove('played'));
-}
-
-function addSeatMotifs() {
-  const cards = document.querySelectorAll('#tracks-gallery figure');
-  for (const card of cards) {
-    const image = card.querySelector('img');
-    const accept = image.src.endsWith('/screen-06.webp');
-    const switchNow = image.src.endsWith('/screen-02.webp');
-    if (!accept && !switchNow) continue;
-    const artwork = document.createElement('div');
-    artwork.className = 'seat-art ' + (accept ? 'seat-accept' : 'seat-switch');
-    image.before(artwork);
-    artwork.append(image);
-    const tiles = document.createElement('span');
-    tiles.className = 'seat-tiles';
-    tiles.setAttribute('aria-hidden', 'true');
-    artwork.append(tiles);
-    card.tabIndex = 0;
-  }
 }

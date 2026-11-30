@@ -1,4 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hiral Bapna — Design Portfolio</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffcfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121014" media="(prefers-color-scheme: dark)">
+<script>
+(() => {
+  let saved;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const bars = document.querySelectorAll('meta[name="theme-color"]');
+  const colour = bars[dark ? 1 : 0].content;
+  bars.forEach(bar => bar.content = colour);
+})();
+</script>
 <link rel="preload" as="image" type="image/webp" href="assets/work/lune-cards-cutout.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6,9 +20,13 @@
 <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/imperialscript/v8/5DCPAKrpzy_H98IV2ISnZBbGrVNfOuPk.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/instrumentsans/v4/pxiTypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr0SZe1Q.woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Imperial+Script&amp;family=Instrument+Sans:wght@400..600&amp;display=swap">
-<link rel="stylesheet" href="studio-layout.css?v=gallery-drag"><link rel="stylesheet" href="studio.css?v=type"><link rel="stylesheet" href="motion.css?v=scroll-pop"><link rel="stylesheet" href="media-motion.css"><link rel="stylesheet" href="hover-motion.css"><link rel="stylesheet" href="reader-motion.css"></head><body id="home">
+<link rel="stylesheet" href="studio-layout.css?v=poster-dots"><link rel="stylesheet" href="studio.css?v=type"><link rel="stylesheet" href="motion.css?v=scroll-pop"><link rel="stylesheet" href="media-motion.css"><link rel="stylesheet" href="hover-motion.css"><link rel="stylesheet" href="reader-motion.css"><link rel="stylesheet" href="theme.css"><script defer src="poster-show.js?v=autoplay"></script><script defer src="theme.js"></script></head><body id="home">
 <header><nav aria-label="Main navigation" data-stagger>
   <a class="name" href="#home" data-reveal="nav-entry">Hiral Bapna</a><a href="#work">My work</a><a href="#contact">Contact</a>
+  <button id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+    <span class="theme-thumb" aria-hidden="true"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/></svg></span>
+  </button>
 </nav></header>
 <main>
 <section class="hero" aria-label="Profile">
@@ -55,21 +73,32 @@
       <figure id="tracks-prototype" class="walk-video"><div class="phone-frame"><video controls playsinline preload="none" poster="assets/work/tracks-cropped-poster.webp" width="448" height="894" src="assets/work/tracks-cropped-prototype.mp4" aria-label="Tracks seat-swap walkthrough" aria-describedby="tracks-video-alt"></video></div>
     <figcaption>Prototype walkthrough</figcaption><span id="tracks-video-alt" class="tracks-sr">The walkthrough shows how a passenger selects a berth, requests a swap and confirms their new seat.</span></figure>
       <div class="screen-group"><div class="screens-heading"><h3>Mobile screens</h3></div>
-    <div class="screen-rail"><div class="screen-strip" id="tracks-gallery" tabindex="0" role="region" aria-label="Tracks mobile screens"><figure><img src="assets/work/tracks-screens/screen-01.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Tracks launch screen with the train emblem."><figcaption>Splash screen</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-02.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Train search, passenger services and the Switch Now shortcut."><figcaption>Home</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-03.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Upper berth selected, with actions to create or review a swap request."><figcaption>Upper berth selection</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-04.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Middle berth selected on the seat map."><figcaption>Middle berth selection</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-05.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Ticket selection and PNR entry for the current seat."><figcaption>Seat details</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-06.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Two berth assignments compared before accepting an exchange."><figcaption>Swap request review</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-07.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Desired coach, seat type and seat number preferences."><figcaption>Preferred seat details</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-08.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Successful seat swap showing the new berth assignment."><figcaption>Swap confirmation</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-10.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Train search results with dates and class availability."><figcaption>Train search results</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-11.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Passenger profile with settings and support options."><figcaption>Passenger profile</figcaption></figure><figure><img src="assets/work/tracks-screens/screen-13.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Edit profile form with a masked password."><figcaption>Edit profile</figcaption></figure></div></div></div>
+    <div class="screen-rail"><div class="screen-strip" id="tracks-gallery" tabindex="0" role="region" aria-label="Tracks mobile screens"><figure><a class="screen-open" href="assets/work/tracks-screens/screen-01.webp" aria-label="View Splash screen screen"><img src="assets/work/tracks-screens/screen-01.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Tracks launch screen with the train emblem."></a><figcaption>Splash screen</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-02.webp" aria-label="View Home screen"><img src="assets/work/tracks-screens/screen-02.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Train search, passenger services and the Switch Now shortcut."></a><figcaption>Home</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-03.webp" aria-label="View Upper berth selection screen"><img src="assets/work/tracks-screens/screen-03.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Upper berth selected, with actions to create or review a swap request."></a><figcaption>Upper berth selection</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-04.webp" aria-label="View Middle berth selection screen"><img src="assets/work/tracks-screens/screen-04.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Middle berth selected on the seat map."></a><figcaption>Middle berth selection</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-05.webp" aria-label="View Seat details screen"><img src="assets/work/tracks-screens/screen-05.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Ticket selection and PNR entry for the current seat."></a><figcaption>Seat details</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-06.webp" aria-label="View Swap request review screen"><img src="assets/work/tracks-screens/screen-06.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Two berth assignments compared before accepting an exchange."></a><figcaption>Swap request review</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-07.webp" aria-label="View Preferred seat details screen"><img src="assets/work/tracks-screens/screen-07.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Desired coach, seat type and seat number preferences."></a><figcaption>Preferred seat details</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-08.webp" aria-label="View Swap confirmation screen"><img src="assets/work/tracks-screens/screen-08.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Successful seat swap showing the new berth assignment."></a><figcaption>Swap confirmation</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-10.webp" aria-label="View Train search results screen"><img src="assets/work/tracks-screens/screen-10.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Train search results with dates and class availability."></a><figcaption>Train search results</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-11.webp" aria-label="View Passenger profile screen"><img src="assets/work/tracks-screens/screen-11.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Passenger profile with settings and support options."></a><figcaption>Passenger profile</figcaption></figure><figure><a class="screen-open" href="assets/work/tracks-screens/screen-13.webp" aria-label="View Edit profile screen"><img src="assets/work/tracks-screens/screen-13.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: Edit profile form with a masked password."></a><figcaption>Edit profile</figcaption></figure></div></div></div>
       <div class="project-actions"><a class="study-cta" href="assets/work/Hiral-Bapna-Tracks-Case-Study.pdf?v=uniform" data-open="pdf" aria-label="View the Tracks case study">View case study ↗</a></div>
     </section></div>
   <section id="gallery" class="project-block" aria-labelledby="posters">
     <h2 id="posters" class="project-title">Gallery</h2>
-    <div class="poster-grid" tabindex="0" role="region" aria-label="Event poster carousel">
-      <img tabindex="0" src="assets/work/posters/linuxparty.jpg" width="1080" height="1350" loading="eager" alt="Linux Party poster featuring a penguin in sunglasses on a vintage computer monitor.">
-      <img tabindex="0" src="assets/work/posters/introtalk.jpg" width="1080" height="1350" loading="eager" alt="Intro Talk poster with angular red lettering surrounded by hand-drawn tech icons.">
-      <img tabindex="0" src="assets/work/posters/gamedev.jpg" width="1170" height="1463" loading="eager" alt="Dive Into Game Dev poster with white pixel lettering against a purple arcade grid.">
-      <img tabindex="0" src="assets/work/posters/logiquest.jpg" width="1152" height="1440" loading="eager" alt="Logiquest event poster.">
+    <div class="poster-show" role="region" aria-roledescription="carousel" aria-label="Event posters">
+      <button class="poster-prev" type="button" aria-label="Previous poster" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+      <div class="poster-grid">
+      <img src="assets/work/posters/linuxparty.jpg" width="1080" height="1350" loading="eager" alt="Linux Party poster featuring a penguin in sunglasses on a vintage computer monitor.">
+      <img hidden src="assets/work/posters/introtalk.jpg" width="1080" height="1350" loading="eager" alt="Intro Talk poster with angular red lettering surrounded by hand-drawn tech icons.">
+      <img hidden src="assets/work/posters/gamedev.jpg" width="1170" height="1463" loading="eager" alt="Dive Into Game Dev poster with white pixel lettering against a purple arcade grid.">
+      <img hidden src="assets/work/posters/logiquest.jpg" width="1152" height="1440" loading="eager" alt="Logiquest event poster.">
     </div>
-    <div class="poster-controls" hidden>
-      <input type="range" min="1" max="4" value="1" aria-label="First visible poster">
+      <button class="poster-next" type="button" aria-label="Next poster" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+      <div class="poster-dots" role="group" aria-label="Choose a poster">
+        <button type="button" aria-label="Show Linux Party poster" hidden></button>
+        <button type="button" aria-label="Show Intro Talk poster" hidden></button>
+        <button type="button" aria-label="Show Dive Into Game Dev poster" hidden></button>
+        <button type="button" aria-label="Show Logiquest poster" hidden></button>
+      </div>
     </div>
   </section>
+  <dialog id="screen-viewer" aria-labelledby="screen-caption">
+    <figure><img alt=""><figcaption id="screen-caption"></figcaption></figure>
+    <button type="button" aria-label="Close screen viewer" autofocus>×</button>
+  </dialog>
   <dialog id="work-reader" aria-labelledby="reader-name">
     <header class="reader-head"><div><h2 id="reader-name"></h2><span id="reader-type"></span></div>
       <button class="reader-close" type="button" autofocus aria-label="Close case study">×</button>
@@ -80,11 +109,11 @@
   </dialog>
 </section>
 <section id="contact" aria-labelledby="contact-title"><div class="contact-intro"><h2 id="contact-title" class="heading" aria-label="Let’s Connect"><span class="heading__script" aria-hidden="true">Let’s</span> <span class="heading__display" aria-hidden="true">CONNECT</span></h2>
-  <div class="links"><a href="mailto:hiralbapna@gmail.com"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 5h2l8 6 8-6h2v14h-4V10l-6 4.5L6 10v9H2z"/></svg>hiralbapna@gmail.com ↗</a><a href="https://www.linkedin.com/in/hiral-bapna/"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.45 2H3.55C2.7 2 2 2.68 2 3.52v16.96c0 .84.7 1.52 1.55 1.52h16.9c.85 0 1.55-.68 1.55-1.52V3.52c0-.84-.7-1.52-1.55-1.52zM7.93 18.75H4.97V9.21h2.96zM6.45 7.9a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44zM19 18.75h-2.96v-4.64c0-1.11-.02-2.53-1.54-2.53-1.54 0-1.78 1.21-1.78 2.45v4.72H9.76V9.21h2.84v1.3h.04c.39-.75 1.36-1.54 2.8-1.54 3 0 3.56 1.97 3.56 4.54z"/></svg>linkedin.com/in/hiral-bapna ↗</a>
-    <a href="https://github.com/Hiralllll"><svg width="21" height="21" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.4 7.4 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>github.com/Hiralllll ↗</a></div></div>
+  <div class="links"><a target="_blank" rel="noopener noreferrer" href="mailto:hiralbapna@gmail.com"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 5h2l8 6 8-6h2v14h-4V10l-6 4.5L6 10v9H2z"/></svg>hiralbapna@gmail.com ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/hiral-bapna/"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.45 2H3.55C2.7 2 2 2.68 2 3.52v16.96c0 .84.7 1.52 1.55 1.52h16.9c.85 0 1.55-.68 1.55-1.52V3.52c0-.84-.7-1.52-1.55-1.52zM7.93 18.75H4.97V9.21h2.96zM6.45 7.9a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44zM19 18.75h-2.96v-4.64c0-1.11-.02-2.53-1.54-2.53-1.54 0-1.78 1.21-1.78 2.45v4.72H9.76V9.21h2.84v1.3h.04c.39-.75 1.36-1.54 2.8-1.54 3 0 3.56 1.97 3.56 4.54z"/></svg>linkedin.com/in/hiral-bapna ↗</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://github.com/Hiralllll"><svg width="21" height="21" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.4 7.4 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>github.com/Hiralllll ↗</a></div></div>
 
 </section></main>
-<script src="motion.js?v=scroll-pop"></script><script src="media-motion.js"></script><script src="hover-motion.js"></script><script src="studio.js?v=gallery-drag"></script><script>
+<script src="motion.js?v=scroll-pop"></script><script src="media-motion.js"></script><script src="hover-motion.js"></script><script src="studio.js?v=screen-viewer"></script><script>
   // Static project covers use the existing reveal, tilt, and shadow layers.
   for (const cover of document.querySelectorAll('.deck-image')) {
     const layer = document.createElement('div');
@@ -95,7 +124,6 @@
   const phone = document.querySelector('.phone-frame');
   addPosterControl(phone, phone.querySelector('video'));
   document.querySelector('.walk-video figcaption').dataset.once = 'bounce';
-  addSeatMotifs();
   initHoverMotion();
   startScrollMotion();
 </script></body></html>

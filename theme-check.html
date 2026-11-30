@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio theme check</title><link rel="stylesheet" href="theme.css">
+<style>
+body{margin:2rem auto;padding:0 1rem;max-width:78rem;color:var(--text);background:var(--bg);font:1rem/1.5 system-ui}
+table{border-collapse:collapse;width:100%;margin-block:1rem 3rem}th,td{padding:.5rem;text-align:left;border-bottom:1px solid var(--control-rule)}
+td samp,td span{display:inline-block;padding:.25em .5em;border-radius:.3em}iframe{position:absolute;width:1px;height:1px;border:0;visibility:hidden}.tables{overflow-x:auto}
+</style></head><body><h1>Portfolio theme check</h1><p>Contrast uses WCAG relative luminance. Translucent box fills are composited over their project colour.</p>
+<div class="tables"><table id="contrast"><caption>Text and control contrast</caption><thead><tr><th>Pair</th><th>Light</th><th>Dark</th></tr></thead><tbody></tbody></table>
+<table id="palette"><caption>Theme token values</caption><thead><tr><th>Token</th><th>Light</th><th>Dark</th></tr></thead><tbody></tbody></table></div>
+<script>
+async function palette(theme) {
+  const frame=document.createElement('iframe');frame.title=theme+' token probe';frame.setAttribute('aria-hidden','true');
+  const ready=new Promise(resolve=>frame.onload=resolve);
+  frame.srcdoc='<html data-theme="'+theme+'"><link rel="stylesheet" href="theme.css"><body></body></html>';
+  document.body.append(frame);await ready;
+  const doc=frame.contentDocument, style=frame.contentWindow.getComputedStyle(doc.documentElement);
+  const rule=doc.styleSheets[0].cssRules[0].style;
+  return Object.fromEntries([...rule].filter(key=>key.startsWith('--')).map(key=>[key.slice(2),style.getPropertyValue(key).trim()]));
+}
+const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+function luminance(bg,fg) {
+  ctx.clearRect(0,0,1,1);for(const c of [bg,fg])if(c){ctx.fillStyle=c;ctx.fillRect(0,0,1,1)}
+  const rgb=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+}
+(async()=>{
+  const palettes=await Promise.all(['light','dark'].map(palette));
+  function row(table,name){const r=document.querySelector('#'+table+' tbody').insertRow();r.insertCell().textContent=name;return r}
+  for(const key of Object.keys(palettes[0])){
+    const r=row('palette','--'+key);for(const p of palettes){const td=r.insertCell();td.textContent=p[key];td.style.borderLeft='8px solid '+p[key]}
+  }
+  function pair(fg,bg,box=false){
+    const r=row('contrast','--'+fg+' on '+(box?'--surface-box over ':'')+'--'+bg);
+    for(const p of palettes){
+      const a=luminance(p[bg],box?p['surface-box']:null),b=luminance(p[fg]);
+      const td=r.insertCell();td.style.background=p[bg];const sample=document.createElement('span');
+      sample.style.color=p[fg];if(box)sample.style.background=p['surface-box'];
+      sample.textContent=((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)+':1';td.append(sample);
+    }
+  }
+  for(const bg of ['bg','block-lilac','block-yellow','block-blue','block-gallery']){
+    for(const fg of ['text','text-muted','accent'])pair(fg,bg);
+    for(const fg of ['text','text-muted'])pair(fg,bg,true);
+  }
+  pair('btn-text','btn-bg');pair('btn-text','accent');pair('selection-ink','selection-bg');
+})();
+</script></body></html>

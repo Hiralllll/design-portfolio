@@ -21,7 +21,7 @@
   --dur-script: calc(var(--dur-slow) * 1.09375);
   --dur-shimmer: calc(var(--dur-slow) * 2);
   --accent-delay: calc(var(--dur-fast) * .75);
-  --motion-accent: #665374;
+  --motion-accent: var(--accent);
 }
 .js .motion-pending {opacity:0}
 .motion-word {display:block}
@@ -70,7 +70,7 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
 @media (prefers-reduced-motion:no-preference) {
   .js.pop-boot :is(.hero > *,nav a) {opacity:0}
   .walk-video.arrived {position:relative}
-  .walk-video.arrived::before {content:"";position:absolute;inset:2% 2% 7%;border-radius:12%;box-shadow:0 8px 16px #18161b38;pointer-events:none;animation:frame-shadow var(--dur-base) var(--landing-time,var(--dur-image)) both}
+  .walk-video.arrived::before {content:"";position:absolute;inset:2% 2% 7%;border-radius:12%;box-shadow:0 8px 16px var(--frame-shadow);pointer-events:none;animation:frame-shadow var(--dur-base) var(--landing-time,var(--dur-image)) both}
   @keyframes frame-shadow {from{opacity:0}to{opacity:1}}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {

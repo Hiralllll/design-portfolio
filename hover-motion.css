@@ -1,6 +1,6 @@
 /* Focus rings appear immediately; a second stroke expands out to the final offset. */
 :where(a,button,[tabindex]):focus-visible {
-  outline:2px solid var(--work-ink,#665374);
+  outline:2px solid var(--work-ink,var(--accent));
   outline-offset:3px;
 }
 :where(a[href], button) {cursor:pointer}
@@ -44,7 +44,7 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
 }
 .project-meta > div::after {
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  box-shadow:0 3px 9px #18161b25;opacity:0;transition:opacity var(--dur-fast) var(--ease-out);
+  box-shadow:0 3px 9px var(--soft-shadow);opacity:0;transition:opacity var(--dur-fast) var(--ease-out);
 }
 .deck-feature .project-meta > div:focus-visible {translate:0 calc(var(--lift) * .5);border-color:var(--work-ink)}
 .project-meta > div:focus-visible::after {opacity:1}
@@ -72,7 +72,6 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
 }
 .screen-strip figure:focus-visible {translate:0 calc(var(--lift) * 1.5);scale:1.02}
 .screen-strip figcaption {width:fit-content}
-.screen-strip:has(figure:focus-visible) figure:not(:focus-visible) {opacity:.85}
 
 @media (hover:hover) {
   .js nav a:hover,.js .links a:hover {text-decoration:none}
@@ -88,14 +87,13 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
   .hero .portrait:hover {transform:translateY(calc(var(--lift) * 1.5)) rotate(-.6deg)}
   .deck-image:hover > picture {scale:1.03}
   .screen-strip figure:hover {translate:0 calc(var(--lift) * 1.5);scale:1.02}
-  .screen-strip:has(figure:hover) figure:not(:hover,:focus-visible) {opacity:.85}
 }
 @media (min-width:900px) and (hover:hover) and (pointer:fine) {
   .deck-image:focus-visible > picture {transform:perspective(900px) rotateX(-1deg) rotateY(1deg)}
 }
 @media (prefers-reduced-motion:no-preference) {
   .image-pending {
-    background:linear-gradient(115deg,transparent,#fffcfa70,transparent);
+    background:linear-gradient(115deg,transparent,var(--image-glint),transparent);
   }
   .image-pending.loading-visible {
     animation:image-glint var(--dur-shimmer) var(--ease-inout) infinite;
@@ -112,12 +110,4 @@ nav a:focus-visible::after,.links a:focus-visible::after,#reader-download:focus-
   }
   .js nav a::after,.links a::after,#reader-download::after,.screen-strip figcaption::after,.project-index a::after,.reader-tabs button::after {transition:none}
   :where(nav a,.links a,.study-cta,#reader-download,.reader-close,.reader-nav button):focus-visible::before {animation:none}
-}
-
-@media (prefers-reduced-motion:no-preference) {
-  .poster-grid img {transition:scale var(--dur-base) var(--ease-out)}
-  .poster-grid img:focus-visible {scale:1.08;z-index:1}
-}
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .poster-grid img:hover {scale:1.08;z-index:1}
 }

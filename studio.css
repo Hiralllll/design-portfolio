@@ -35,7 +35,6 @@
   --space-paragraph: 1em; /* Paragraph separation. */
   --measure-body: 60ch; /* Paragraph measure. */
   --measure-lead: 38ch; /* Project description measure. */
-  --text-muted: #463b4e; /* Existing high-contrast caption ink. */
   font-synthesis:none;
 }
 

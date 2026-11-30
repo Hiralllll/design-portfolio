@@ -74,7 +74,7 @@ function initHoverMotion() {
     label.replaceWith(group);
   }
 
-  for (const element of document.querySelectorAll('.portrait,.project-meta > div,.screen-strip figure,.deck-image')) {
+  for (const element of document.querySelectorAll('.portrait,.project-meta > div,.deck-image')) {
     element.tabIndex = 0;
   }
 

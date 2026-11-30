@@ -9,7 +9,7 @@
 }
 #work-reader::backdrop {
   transition: none;
-  background: #18161bbd;
+  background: var(--backdrop);
   backdrop-filter: blur(6px);
 }
 .reader-scroll, .reader-document, .reader-sheet {position: relative}
@@ -25,7 +25,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg,transparent 32%,#fff9 50%,transparent 68%);
+    background: linear-gradient(105deg,transparent 32%,var(--glint) 50%,transparent 68%);
     animation: reader-skeleton var(--dur-shimmer) var(--ease-inout) infinite;
   }
   .reader-count .reader-roll {display: inline-block; animation: reader-number var(--dur-fast) var(--ease-out)}

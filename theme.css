@@ -1,0 +1,138 @@
+/* Palette shared by the site and the contrast specimen. */
+:root {
+  color-scheme: light dark;
+  --bg: #fffcfa;
+  --block-lilac: #e3dbe8;
+  --block-yellow: #fddc97;
+  --block-blue: #c8dff0;
+  --block-gallery: #d6e1ce;
+  --text: #111;
+  --text-muted: #463b4e;
+  --accent: #665374;
+  --surface-box: rgb(255 252 250 / 20%);
+  --border-box: rgb(102 83 116 / 18%);
+  --btn-bg: #1a171b;
+  --btn-text: #fff;
+  --selection-ink: #151216;
+  --selection-bg: #c6b2f0;
+  --shadow: 0 3px 9px #18161b25;
+  --frame-colour: #202020;
+  --reader-rule: #d6cdd9;
+  --control-rule: #c7bccc;
+  --rail-ink: #24212b;
+  --gallery-thumb: #63765d;
+  --screen-thumb: #607594;
+  --skeleton: #efeaf0;
+  --glint: #fff9;
+  --image-glint: #fffcfa70;
+  --backdrop: #18161bbd;
+  --white: #fff;
+  --portrait-outline: var(--white);
+  --media-black: #18161b;
+  --seat-grey: #d2d2d2;
+  --soft-shadow: #18161b25;
+  --frame-shadow: #18161b38;
+  --screen-shadow: #171c3026;
+  --field-fill: rgba(255,255,255,.36);
+  --field-border: #8c7347;
+  --divider: #847a8b;
+  --story-rule: #95899b;
+  --pink: #ffc6d9;
+  --yellow: #ffd980;
+}
+:root[data-theme="light"] {color-scheme:light}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme:dark;
+    --bg: #121014;
+    --block-lilac: #2a2433;
+    --block-yellow: #3a2f14;
+    --block-blue: #1b2a3a;
+    --block-gallery: #241f2c;
+    --text: #cfc7b1;
+    --portrait-outline: #151216;
+    --text-muted: #b9b2be;
+    --accent: #c6b2f0;
+    --surface-box: rgb(207 199 177 / 6%);
+    --border-box: rgb(207 199 177 / 16%);
+    --btn-bg: var(--text);
+    --btn-text: #151216;
+    --selection-ink: #151216;
+    --selection-bg: var(--accent);
+    --shadow: 0 10px 30px rgb(0 0 0 / 45%);
+    --frame-colour: #211e24;
+    --reader-rule: var(--border-box);
+    --control-rule: var(--border-box);
+    --rail-ink: var(--text-muted);
+    --gallery-thumb: #ad9dbd;
+    --screen-thumb: #93aac4;
+    --skeleton: #322d39;
+    --glint: #cfc7b120;
+    --image-glint: #cfc7b118;
+    --backdrop: #08070bd9;
+    --soft-shadow: #0007;
+    --frame-shadow: #0007;
+    --screen-shadow: #0005;
+    --field-fill: var(--surface-box);
+    --field-border: var(--border-box);
+    --divider: var(--border-box);
+    --story-rule: var(--border-box);
+    --pink: var(--block-lilac);
+    --yellow: var(--block-yellow);
+  }
+}
+#theme-toggle {
+  display:flex;align-items:center;flex:0 0 58px;width:58px;height:40px;padding:4px;
+  border-radius:999px;border:1px solid var(--control-rule);background:var(--block-lilac);color:var(--text);
+}
+.theme-thumb {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--btn-bg);color:var(--btn-text);pointer-events:none}
+:root[data-theme="dark"] .theme-thumb {transform:translateX(18px)}
+#theme-toggle svg {grid-area:1/1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#theme-toggle .moon,:root[data-theme="dark"] #theme-toggle .sun {opacity:0;transform:rotate(-40deg) scale(.6)}
+:root[data-theme="dark"] #theme-toggle .moon {opacity:1;transform:none}
+::selection {background:var(--selection-bg);color:var(--selection-ink)}
+html body :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media (hover:hover) {
+  nav a:hover,.links a:hover {color:var(--accent)}
+  #theme-toggle:hover {border-color:var(--accent);color:var(--accent)}
+}
+@media screen {
+  body>header,:root[data-theme="dark"] .project-index {
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+    box-shadow:inset 0 -1px var(--border-box);
+  }
+  :root[data-theme="dark"] :is(.poster-grid img:not(:focus-visible),.screen-strip img,.reader-sheet) {outline:1px solid var(--border-box);outline-offset:-1px}
+  :root[data-theme="dark"] .reader-sheet {box-shadow:var(--shadow)}
+  :root[data-theme="dark"] .reader-sheet canvas {background:var(--white);color-scheme:light}
+  :root[data-theme="dark"] .reader-tabs .motion-indicator {background:var(--btn-bg)}
+  :root[data-theme="dark"] #work-reader .reader-tabs [aria-pressed=true] {color:var(--btn-text)}
+  :root[data-theme="dark"] .hero .portrait {
+    filter:drop-shadow(3px 0 0 var(--portrait-outline)) drop-shadow(-3px 0 0 var(--portrait-outline)) drop-shadow(0 3px 0 var(--portrait-outline)) drop-shadow(0 -3px 0 var(--portrait-outline)) drop-shadow(0 4px 5px var(--soft-shadow));
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .theme-thumb {transition:transform 320ms var(--ease-out)}
+  #theme-toggle svg {transition:opacity 400ms var(--ease-out),transform 400ms var(--ease-spring)}
+  html.theme-switch::view-transition-old(root),html.theme-switch::view-transition-new(root) {animation:none;mix-blend-mode:normal}
+  html.theme-switch::view-transition-new(root) {animation:theme-circle 600ms var(--ease-inout) both}
+  html.theme-switch #theme-toggle {view-transition-name:theme-button}
+  @keyframes theme-circle {
+    from {clip-path:circle(0 at var(--theme-x) var(--theme-y))}
+    to {clip-path:circle(var(--theme-radius) at var(--theme-x) var(--theme-y))}
+  }
+}
+@media print {
+  :root,:root[data-theme] {color-scheme:only light}
+  #theme-toggle {visibility:hidden}
+}
+@media (max-width:410px) {
+  nav:has(#theme-toggle) {column-gap:1vw}
+  nav:has(#theme-toggle) a {white-space:nowrap}
+}
+@media screen {
+  :root[data-theme="dark"] .deck-image::before {
+    content:"";position:absolute;inset:74% 13% 2%;pointer-events:none;
+    background:radial-gradient(ellipse,var(--soft-shadow),transparent 68%);
+  }
+  :root[data-theme="dark"] .phone-frame {box-shadow:var(--shadow);background:var(--media-black)}
+}

@@ -63,9 +63,9 @@ function projectSection(p, index) {
   const media = isTracks ? `<figure id="tracks-prototype" class="walk-video"><div class="phone-frame"><video controls playsinline preload="none" poster="${p.poster}" width="448" height="894" src="${assetRoot}${p.video}" aria-label="Tracks seat-swap walkthrough" aria-describedby="tracks-video-alt"></video></div>
     <figcaption>Prototype walkthrough</figcaption><span id="tracks-video-alt" class="tracks-sr">The walkthrough shows how a passenger selects a berth, requests a swap and confirms their new seat.</span></figure>` : `<div class="deck-image enter-work">${artwork(...p.cover,900,600,p.id === 'lune')}</div>`;
   const screens = isTracks ? `<div class="screen-group"><div class="screens-heading"><h3>Mobile screens</h3></div>
-    <div class="screen-rail"><div class="screen-strip" id="tracks-gallery" tabindex="0" role="region" aria-label="Tracks mobile screens">${p.screenStrip.map(([page,label,alt],i)=>{
+    <div class="screen-rail"><div class="screen-strip" id="tracks-gallery" tabindex="0" role="region" aria-label="Tracks mobile screens">${p.screenStrip.map(([page,label,alt])=>{
       const number = String(page).padStart(2,'0');
-      return `<figure><img src="${assetRoot}tracks-screens/screen-${number}.webp" width="780" height="1688" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" alt="Tracks app: ${alt}"><figcaption>${label}</figcaption></figure>`;
+      return `<figure><a class="screen-open" href="${assetRoot}tracks-screens/screen-${number}.webp" aria-label="View ${label} screen"><img src="${assetRoot}tracks-screens/screen-${number}.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: ${alt}"></a><figcaption>${label}</figcaption></figure>`;
     }).join('')}</div></div></div>` : '';
   return `<section id="${p.id}" class="project-block deck-feature" style="--block-color:var(${p.colour})" data-project="${index}" aria-labelledby="title-${p.id}">
       <h2 class="project-title" id="title-${p.id}">${p.title}</h2>
@@ -85,34 +85,51 @@ list.innerHTML = workProjects.map(projectSection).join('');
 const gallery = document.querySelector('#tracks-gallery');
 function updateGalleryFade() {
   const atEnd = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
+  gallery.parentElement.classList.toggle('has-earlier-screens', gallery.scrollLeft > 2);
   gallery.parentElement.classList.toggle('at-end', atEnd);
 }
 onMotionScroll(gallery, updateGalleryFade);
 new ResizeObserver(updateGalleryFade).observe(gallery);
-function enableMouseDrag(strip, moveBy) {
-  let lastX;
-  strip.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    lastX = event.clientX;
-    strip.setPointerCapture(event.pointerId);
-    strip.classList.add('dragging');
-  });
-  strip.addEventListener('dragstart', event => event.preventDefault());
-  strip.addEventListener('pointermove', event => {
-    if (lastX === undefined || !strip.hasPointerCapture(event.pointerId)) return;
-    // scrollLeft is pixel-rounded on some browsers. Carry subpixel movement forward.
-    const delta = Math.round(lastX - event.clientX);
-    if (delta) {
-      moveBy(delta);
-      lastX -= delta;
-    }
-  });
-  strip.addEventListener('lostpointercapture', () => {
-    lastX = undefined;
-    strip.classList.remove('dragging');
-  });
+// Capture only after a drag starts so an ordinary click can open the screen.
+let drag;
+gallery.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' && event.button === 0)
+    drag = {id:event.pointerId, x:event.clientX, scroll:gallery.scrollLeft, moved:false};
+});
+gallery.addEventListener('dragstart', event => event.preventDefault());
+gallery.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId || !(event.buttons & 1)) return;
+  const distance = drag.x - event.clientX;
+  if (!drag.moved && Math.abs(distance) < 5) return;
+  drag.moved = true;
+  gallery.setPointerCapture(event.pointerId);
+  gallery.classList.add('dragging');
+  gallery.scrollLeft = drag.scroll + distance;
+});
+function endDrag() {
+  drag = null;
+  gallery.classList.remove('dragging');
 }
-enableMouseDrag(gallery, delta => { gallery.scrollLeft += delta; });
+gallery.addEventListener('pointerup', endDrag);
+gallery.addEventListener('pointercancel', endDrag);
+gallery.addEventListener('lostpointercapture', endDrag);
+const screenViewer = document.querySelector('#screen-viewer');
+gallery.addEventListener('click', event => {
+  const link = event.target.closest('.screen-open');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const image = screenViewer.querySelector('img');
+  image.src = link.href;
+  image.alt = link.querySelector('img').alt;
+  screenViewer.querySelector('figcaption').textContent = link.nextElementSibling.textContent;
+  screenViewer.showModal();
+});
+screenViewer.querySelector('button').onclick = () => screenViewer.close();
+screenViewer.addEventListener('click', event => {
+  if (event.target !== screenViewer) return;
+  const box = screenViewer.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) screenViewer.close();
+});
 const dialog = document.querySelector('#work-reader');
 const reader = dialog.querySelector('.reader-scroll');
 const counter = dialog.querySelector('.reader-count');
@@ -314,59 +331,3 @@ dialog.addEventListener('keydown',event => {
   if (event.shiftKey && document.activeElement === stops[0]) { event.preventDefault(); stops.at(-1).focus(); }
   else if (!event.shiftKey && document.activeElement === stops.at(-1)) { event.preventDefault(); stops[0].focus(); }
 });
-
-
-function initPosterLoop(strip) {
-  const posters = [...strip.children];
-  if (posters.length !== 4) return;
-  let first = 0;
-  let step = 0;
-  const controls = document.querySelector('.poster-controls');
-  const slider = controls.querySelector('input');
-  strip.classList.add('looping');
-
-  function measure() {
-    const style = getComputedStyle(strip);
-    step = parseFloat(getComputedStyle(posters[0]).width) + parseFloat(style.columnGap);
-    strip.scrollLeft = step;
-  }
-
-  function rotate(count) {
-    first = ((first + count) % posters.length + posters.length) % posters.length;
-    slider.value = first + 1;
-    slider.setAttribute('aria-valuetext', posters[first].alt);
-    posters.forEach((poster, index) => {
-      poster.style.order = (index - first + posters.length) % posters.length;
-    });
-  }
-
-  function placeAt(position) {
-    if (!step) return;
-    const count = Math.floor((position - step + 1) / step);
-    if (count) rotate(count);
-    strip.scrollLeft = position - count * step;
-  }
-
-  enableMouseDrag(strip, delta => placeAt(strip.scrollLeft + delta));
-  strip.addEventListener('scroll', () => placeAt(strip.scrollLeft), {passive: true});
-
-  strip.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    rotate(event.key === 'ArrowRight' ? 1 : -1);
-    strip.scrollLeft = step;
-    if (event.target !== strip) strip.focus({preventScroll: true});
-  });
-
-  function select(count) {
-    rotate(count);
-    strip.scrollLeft = step;
-  }
-  slider.addEventListener('input', () => select(Number(slider.value) - 1 - first));
-  rotate(0);
-  controls.hidden = false;
-  measure();
-  new ResizeObserver(measure).observe(strip);
-}
-
-initPosterLoop(document.querySelector('.poster-grid'));
