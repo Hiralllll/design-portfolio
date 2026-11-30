@@ -2,7 +2,12 @@
   --flash-x:48.7%;
   --flash-y:9.2%;
   --flash-size:34%;
-  --flash-light:.18;
+  --flash-hit-top:1%;
+  --flash-hit-right:1%;
+  --flash-hit-left:1%;
+  --flash-hit-bottom:0%;
+  --flash-lit-peak:.22;
+  --flash-lit-peak-dark:.14;
   --ease-out: cubic-bezier(.2,.7,.2,1);
   --ease-spring: cubic-bezier(.34,1.56,.64,1);
   --ease-inout: cubic-bezier(.65,0,.35,1);
@@ -101,7 +106,8 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
   .js .motion-pending, [data-once].arrived {animation:none}
 }
 
-:root[data-theme="dark"] {--flash-light:.1}
+.hero {--lit-peak:var(--flash-lit-peak)}
+:root[data-theme="dark"] .hero {--lit-peak:var(--flash-lit-peak-dark)}
 .flash-plane,.flash-photo,.camera-flash {position:absolute;pointer-events:none;user-select:none;overflow:visible}
 .flash-plane {left:0;top:0;z-index:2;visibility:hidden}
 .flash-plane.firing {visibility:visible}
@@ -111,9 +117,13 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
 .flash-highlight {opacity:0}
 .flash-highlight,#flash-halo,#flash-burst,#flash-burst-inner,#flash-core {transform-box:fill-box;transform-origin:51% 48.5%}
 #flash-sparkles > * {transform-box:fill-box;transform-origin:center}
-.hero .depth-surface::after {content:"";position:absolute;inset:0;border-radius:inherit;background:white;opacity:0;pointer-events:none}
-.hero.flash-lit .depth-surface::after {animation:flash-light var(--light-time) var(--ease-out) var(--light-delay) both}
-@keyframes flash-light {0%,100% {opacity:0} 20% {opacity:var(--flash-light)}}
+.hero .depth-surface::after {content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--lit-x,50%) var(--lit-y,50%), rgba(255,255,255,1) 0%, rgba(255,255,255,.55) 35%, rgba(255,255,255,0) 75%);opacity:0;pointer-events:none}
+.hero.flash-lit .depth-surface::after {animation:flash-light var(--light-time) var(--ease-out) both}
+/* 70ms rise, 100ms hold, 350ms fade. */
+@keyframes flash-light {
+  0%,100% {opacity:0}
+  13.46154%,32.69231% {opacity:var(--lit-peak);animation-timing-function:var(--ease-inout)}
+}
 .flash-simple .flash-action {animation:flash-simple var(--flash-time) var(--ease-out) both}
 @keyframes flash-simple {0% {opacity:0;transform:scale(.15)} 15% {opacity:1;transform:scale(1.2)} 100% {opacity:0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce) {

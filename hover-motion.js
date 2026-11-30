@@ -98,11 +98,11 @@ function initHoverMotion() {
 // Times in milliseconds. The optional introduction waits for the portrait to settle.
 const flashConfig = {
   delay:80, cooldown:700, pop:70, peak:170, recoil:40, total:750,
-  sparkle:420, delays:[0,70,120,190,240,310], light:320,
+  sparkle:420, delays:[0,70,120,190,240,310], light:520,
   fadeIn:150, fadeOut:250, firstFlash:false, firstDelay:1200
 };
 
-async function initCameraFlash(c) {
+async function initCameraFlash(c, mobile) {
   const photo=document.querySelector('.hero .portrait');
   await Promise.all([document.fonts.ready,photo.decode()]);
   const hero=photo.closest('.hero'), plane=hero.querySelector('.flash-plane');
@@ -164,7 +164,7 @@ async function initCameraFlash(c) {
   shutter.src = 'assets/camera-click.mp3';
   let sounded = -Infinity;
   function clickShutter() {
-    if (document.hidden || sounded === last) return;
+    if (mobile.matches || document.hidden || sounded === last) return;
     const shot = last;
     sounded = shot;
     shutter.currentTime = 0;
@@ -172,7 +172,7 @@ async function initCameraFlash(c) {
   }
   function fire() {
     stop();
-    if (document.hidden) return;
+    if (mobile.matches || document.hidden) return;
     const quiet=reduced.matches, duration=quiet?soft:c.total;
     svg.style.setProperty('--flash-rot',(-10+Math.random()*24)+'deg');
     svg.style.setProperty('--flash-scale',.95+Math.random()*.15);
@@ -195,27 +195,81 @@ async function initCameraFlash(c) {
       plane.style.setProperty('--flash-time',duration+'ms');plane.classList.add('flash-simple');
     }
     if (!quiet) {
-      hero.style.setProperty('--light-time',c.light+'ms');hero.style.setProperty('--light-delay',c.pop+'ms');
+      const surface = hero.querySelector('.depth-surface');
+      const bounds = surface.getBoundingClientRect();
+      const core = new DOMPoint(102,97).matrixTransform(svg.getScreenCTM());
+      surface.style.setProperty('--lit-x', (core.x - bounds.left) + 'px');
+      surface.style.setProperty('--lit-y', (core.y - bounds.top) + 'px');
+      hero.style.setProperty('--light-time',c.light+'ms');
       hero.classList.add('flash-lit');
     }
     timer=setTimeout(stop,duration);
   }
   function request(delay) {
+    if (mobile.matches) return;
     used=true;
     if (document.hidden || performance.now()-last<c.cooldown || plane.classList.contains('firing')) return;
     last=performance.now();timer=setTimeout(fire,delay);
   }
-  photo.addEventListener('pointerenter',e=>{if (e.pointerType!=='touch' && fine.matches) request(c.delay)});
-  photo.addEventListener('pointerdown',e=>{if (e.pointerType==='touch') request(0)});
-  photo.addEventListener('click', () => {
+  // The tilted element is a replaced img. Test its source alpha so it keeps
+  // its full native hover target without an overlay intercepting events.
+  const mask = document.createElement('canvas');
+  mask.width = photo.naturalWidth;
+  mask.height = photo.naturalHeight;
+  const ctx = mask.getContext('2d');
+  ctx.drawImage(photo,0,0);
+  const pixels = ctx.getImageData(0,0,mask.width,mask.height).data;
+  const alpha = new Uint8Array(mask.width * mask.height);
+  for (let i=0; i<alpha.length; i++) alpha[i] = pixels[4*i+3];
+  mask.width = mask.height = 0;
+  function onPerson(event) {
+    if (mobile.matches) return false;
+    const style = getComputedStyle(photo);
+    const width = parseFloat(style.width), height = parseFloat(style.height);
+    const scale = Math.min(width/photo.naturalWidth,height/photo.naturalHeight);
+    // offsetX/Y are local to the tilted element; the contained bitmap aligns bottom right.
+    const x = (event.offsetX-width)/scale + photo.naturalWidth;
+    const y = (event.offsetY-height)/scale + photo.naturalHeight;
+    const inset = edge => parseFloat(style.getPropertyValue('--flash-hit-'+edge))/100;
+    if (x < inset('left')*photo.naturalWidth || x >= (1-inset('right'))*photo.naturalWidth ||
+        y < inset('top')*photo.naturalHeight || y >= (1-inset('bottom'))*photo.naturalHeight) return false;
+    return alpha[Math.floor(y)*photo.naturalWidth+Math.floor(x)] >= 64;
+  }
+  let inside = false;
+  function hover(event) {
+    if (event.pointerType === 'touch' || !fine.matches) return;
+    const hit = onPerson(event);
+    if (hit && !inside) request(c.delay);
+    inside = hit;
+  }
+  photo.addEventListener('pointerenter',hover);
+  photo.addEventListener('pointermove',hover,{passive:true});
+  photo.addEventListener('pointerleave',()=>{inside=false});
+  photo.addEventListener('pointerdown',event=>{if (event.pointerType==='touch' && onPerson(event)) request(0)});
+  photo.addEventListener('click', event => {
+    if (!onPerson(event)) return;
     request(0);
     clickShutter();
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden) {stop();shutter.pause()}});
+  mobile.addEventListener('change', () => {
+    if (mobile.matches) {
+      inside = false;
+      stop();
+      shutter.pause();
+    }
+  });
   reduced.addEventListener('change',stop);
   if (c.firstFlash) watchMotion(photo,()=>requestAnimationFrame(async()=>{
     await Promise.allSettled(photo.getAnimations().map(a=>a.finished));
     if (!used && !document.hidden && !reduced.matches) intro=setTimeout(()=>{if(!used) request(0)},c.firstDelay);
   }),{once:true});
 }
-initCameraFlash(flashConfig).catch(()=>{});
+const mobileFlashLayout = matchMedia('(max-width: 767px)');
+function startDesktopFlash() {
+  if (mobileFlashLayout.matches) return;
+  mobileFlashLayout.removeEventListener('change', startDesktopFlash);
+  initCameraFlash(flashConfig, mobileFlashLayout).catch(()=>{});
+}
+mobileFlashLayout.addEventListener('change', startDesktopFlash);
+startDesktopFlash();
