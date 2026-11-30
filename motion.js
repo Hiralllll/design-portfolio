@@ -242,61 +242,74 @@ function revealAt(target, nodes, trigger) {
 
 // Set up after fonts.ready and restore native shaping when the entrance ends.
 function setupHeadingReveals() {
-  const pending = new Map();
-  function arm(heading) {
-    pending.get(heading)?.();
-    pending.set(heading, watchMotion(heading, () => {
-      pending.delete(heading);
-      if (heading.id === 'work-title') heading.closest('.work-intro').classList.add('index-entered');
-      if (motionPreference.matches || !heading.animate) return;
-      const display = heading.querySelector('.heading__display');
-      // Keep the existing phone behaviour for Anton. Project names use whole words below 600px.
-      const animateDisplay = display && !phoneViewport.matches;
-      const target = display || heading;
-      const original = target.textContent;
-      const animations = [];
-      if (!display || animateDisplay) {
-        const units = [];
-        const fragment = document.createDocumentFragment();
-        const byWord = !display && matchMedia('(max-width:599px)').matches;
-        target.setAttribute('aria-label', original);
-        for (const part of original.split(/(\s+)/)) {
-          if (!part.trim()) { fragment.append(part); continue; }
-          const word = document.createElement('span');
-          word.className = 'heading-word';
-          word.setAttribute('aria-hidden','true');
-          for (const text of byWord ? [part] : Array.from(part)) {
-            const letter = document.createElement('span');
-            letter.className = 'heading-letter';
-            letter.setAttribute('aria-hidden','true');
-            letter.textContent = text;
-            word.append(letter);
-            units.push(letter);
-          }
-          fragment.append(word);
+  const visible = new Set();
+  const running = new WeakMap();
+  function play(heading) {
+    if (running.has(heading)) return;
+    if (heading.id === 'work-title') heading.closest('.work-intro').classList.add('index-entered');
+    if (motionPreference.matches || !heading.animate) return;
+    const display = heading.querySelector('.heading__display');
+    // Keep the existing phone behaviour for Anton. Project names use whole words below 600px.
+    const animateDisplay = display && !phoneViewport.matches;
+    const target = display || heading;
+    const original = target.textContent;
+    const animations = [];
+    if (!display || animateDisplay) {
+      const units = [];
+      const fragment = document.createDocumentFragment();
+      const byWord = !display && matchMedia('(max-width:599px)').matches;
+      target.setAttribute('aria-label', original);
+      for (const part of original.split(/(\s+)/)) {
+        if (!part.trim()) { fragment.append(part); continue; }
+        const word = document.createElement('span');
+        word.className = 'heading-word';
+        word.setAttribute('aria-hidden','true');
+        for (const text of byWord ? [part] : Array.from(part)) {
+          const letter = document.createElement('span');
+          letter.className = 'heading-letter';
+          letter.setAttribute('aria-hidden','true');
+          letter.textContent = text;
+          word.append(letter);
+          units.push(letter);
         }
-        target.replaceChildren(fragment);
-        const stagger = motionTime(display ? '--stagger-letter' : '--stagger-project-letter');
-        const step = Math.min(stagger,(display ? 500 : motionTime('--project-stagger-cap')) / Math.max(1,units.length-1));
-        const start = display ? 'translateY(58%) scale(.91)' : 'translateY(40%)';
-        units.forEach((el,i) => animations.push(motionAnimate(el,[
-          {opacity:0,transform:start},{opacity:1,transform:'none'}
-        ],display ? motionTime('--dur-title')*.75 : motionTime('--dur-project-letter'),motionEase('--ease-spring'),step*i)));
+        fragment.append(word);
       }
-      if (display) animations.push(motionAnimate(heading.querySelector('.heading__script'),[
-        {opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'none'}
-      ],motionTime('--dur-page-accent'),motionEase('--ease-spring'),motionTime('--delay-accent')));
-      Promise.allSettled(animations.map(a=>a?.finished)).then(()=>{
-        if (!display || animateDisplay) target.textContent=original;
-      });
-    }, {once:true}));
+      target.replaceChildren(fragment);
+      const stagger = motionTime(display ? '--stagger-letter' : '--stagger-project-letter');
+      const step = Math.min(stagger,(display ? 500 : motionTime('--project-stagger-cap')) / Math.max(1,units.length-1));
+      const start = display ? 'translateY(58%) scale(.91)' : 'translateY(40%)';
+      units.forEach((el,i) => animations.push(motionAnimate(el,[
+        {opacity:0,transform:start},{opacity:1,transform:'none'}
+      ],display ? motionTime('--dur-title')*.75 : motionTime('--dur-project-letter'),motionEase('--ease-spring'),step*i)));
+    }
+    if (display) animations.push(motionAnimate(heading.querySelector('.heading__script'),[
+      {opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'none'}
+    ],motionTime('--dur-page-accent'),motionEase('--ease-spring'),motionTime('--delay-accent')));
+    function reset() {
+      if (running.get(heading) !== reset) return;
+      running.delete(heading);
+      animations.forEach(animation => animation?.cancel());
+      if (!display || animateDisplay) target.textContent=original;
+    }
+    running.set(heading,reset);
+    Promise.allSettled(animations.map(a=>a?.finished)).then(reset);
   }
-  document.querySelectorAll('.heading,.project-title').forEach(arm);
+  document.querySelectorAll('.heading,.project-title').forEach(heading => {
+    watchMotion(heading, entry => {
+      if (!entry.isIntersecting) {
+        visible.delete(heading);
+        running.get(heading)?.();
+      } else if (!visible.has(heading) && entry.intersectionRatio >= .25) {
+        visible.add(heading);
+        play(heading);
+      }
+    });
+  });
   document.querySelector('.work-links').addEventListener('click',event => {
     const link=event.target.closest('a');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const title=document.querySelector(link.hash+' .project-title');
-    if (title && !title.querySelector('.heading-word')) arm(title);
+    if (visible.has(title)) play(title);
   });
 }
 

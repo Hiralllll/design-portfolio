@@ -160,11 +160,15 @@ function addPosterControl(stage, video) {
 
   function sync() {
     const ready = Number.isFinite(video.duration) && video.duration > 0;
-    toggle.textContent = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause';
+    const label = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause';
+    toggle.dataset.state = label.toLowerCase();
+    toggle.setAttribute('aria-label',label);
+    toggle.title = label;
     seek.disabled = !ready;
     if (ready) {
       seek.max = video.duration;
       seek.value = video.currentTime;
+      seek.style.setProperty('--played', (100 * video.currentTime / video.duration) + '%');
       seek.setAttribute('aria-valuetext',clock(video.currentTime)+' of '+clock(video.duration));
     }
     time.textContent = clock(video.currentTime) + (ready ? ' / '+clock(video.duration) : '');

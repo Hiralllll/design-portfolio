@@ -94,3 +94,128 @@ function initHoverMotion() {
     if (image.complete) clear();
   }
 }
+
+// Times in milliseconds. The optional introduction waits for the portrait to settle.
+const flashConfig = {
+  delay:80, cooldown:700, pop:70, peak:170, recoil:40, total:750,
+  sparkle:420, delays:[0,70,120,190,240,310], light:320,
+  fadeIn:150, fadeOut:250, firstFlash:false, firstDelay:1200
+};
+
+async function initCameraFlash(c) {
+  const photo=document.querySelector('.hero .portrait');
+  await Promise.all([document.fonts.ready,photo.decode()]);
+  const hero=photo.closest('.hero'), plane=hero.querySelector('.flash-plane');
+  const svg=plane.querySelector('svg'), action=svg.querySelector('.flash-action');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const fine=matchMedia('(hover:hover) and (pointer:fine)');
+  const tracks=[], out=motionEase('--ease-out'), fade=motionEase('--ease-inout');
+  function track(node,frames,duration=c.total,delay=0) {
+    if (!node.animate) return;
+    const animation=node.animate(frames,{duration,delay,fill:'both'});
+    animation.cancel();
+    tracks.push({node,animation});
+  }
+  function frame(t,transform,opacity,easing=fade) {
+    return {offset:t/c.total,transform,opacity,easing};
+  }
+  const scale=n=>'scale('+n+')';
+  const part=(id,peak,end,angle=0,start=1,startAngle=0)=>track(svg.querySelector('#flash-'+id),[
+    frame(0,scale(start)+' rotate('+startAngle+'deg)',0,out),
+    frame(c.pop,'scale(1)',1,out),frame(c.peak,scale(peak),1),
+    frame(c.total,scale(end)+' rotate('+angle+'deg)',0)
+  ]);
+  track(action,[frame(0,scale(.15),0,out),frame(c.pop,scale(1.2),1,out),
+    frame(c.pop+c.recoil/2,'translate(2px,-1px) scale(1.2)',1,out),
+    frame(c.pop+c.recoil,scale(1.2),1,out),frame(c.peak,scale(1),1),frame(c.total,scale(1),0)]);
+  part('halo',1,1.6,0,.4);
+  part('burst',1.05,1.35,9,1,-16);
+  part('burst-inner',1.1,1.5,-12);
+  track(svg.querySelector('#flash-core'),[frame(0,scale(1),0,out),frame(c.pop,scale(1),1,out),
+    frame(c.peak,scale(1.25),1),frame(c.peak+(c.total-c.peak)*.78,scale(.4),0),frame(c.total,scale(.4),0)]);
+  // Crossfade white highlights onto the two hot shapes without animating paint.
+  for (const id of ['flash-burst-inner','flash-core']) {
+    const shape = svg.querySelector('#'+id);
+    const white = shape.cloneNode(false);
+    white.removeAttribute('id');
+    white.classList.add('flash-highlight');
+    white.setAttribute('fill','white');
+    shape.after(white);
+    const size = id==='flash-core' ? 1.25 : 1.1;
+    track(white,[frame(0,scale(1),0,out),frame(c.pop,scale(1),0,out),
+      frame(c.pop+c.recoil,scale(size),1),frame(c.peak,scale(size),1),
+      frame(c.peak+c.recoil,scale(size),0),frame(c.total,scale(size),0)]);
+  }
+  svg.querySelectorAll('#flash-sparkles > *').forEach((star,i)=>track(star,[
+    {opacity:0,transform:'scale(0) rotate(0deg)',easing:out},
+    {opacity:1,transform:'scale(1.2) rotate(10deg)',easing:fade},
+    {opacity:0,transform:'scale(0) rotate(25deg)',easing:fade}
+  ],c.sparkle,c.delays[i]));
+  const soft=c.fadeIn+c.fadeOut;
+  track(svg.querySelector('#flash-burst'),[{opacity:0,easing:out},{opacity:1,offset:c.fadeIn/soft,easing:fade},{opacity:0,easing:fade}],soft);
+  let raf,timer,intro,last=-Infinity,used=false;
+  function stop() {
+    clearTimeout(timer);clearTimeout(intro);cancelAnimationFrame(raf);
+    for (const {node,animation} of tracks) {animation.cancel();node.style.removeProperty('will-change')}
+    plane.classList.remove('firing','flash-simple');hero.classList.remove('flash-lit');
+  }
+  const shutter = new Audio();
+  shutter.preload = 'none';
+  shutter.src = 'assets/camera-click.mp3';
+  let sounded = -Infinity;
+  function clickShutter() {
+    if (document.hidden || sounded === last) return;
+    const shot = last;
+    sounded = shot;
+    shutter.currentTime = 0;
+    shutter.play().catch(() => {if (sounded === shot) sounded = -Infinity});
+  }
+  function fire() {
+    stop();
+    if (document.hidden) return;
+    const quiet=reduced.matches, duration=quiet?soft:c.total;
+    svg.style.setProperty('--flash-rot',(-10+Math.random()*24)+'deg');
+    svg.style.setProperty('--flash-scale',.95+Math.random()*.15);
+    // Mirror the replaced image's box, object-fit and composited motion only while visible.
+    function follow() {
+      const style=getComputedStyle(photo);
+      Object.assign(plane.style,{left:photo.offsetLeft+'px',top:photo.offsetTop+'px',width:style.width,height:style.height,
+        transformOrigin:style.transformOrigin,transform:style.transform,translate:style.translate,scale:style.scale,opacity:style.opacity});
+      plane.firstElementChild.style.width=Math.min(parseFloat(style.width),parseFloat(style.height)*photo.naturalWidth/photo.naturalHeight)+'px';
+      raf=requestAnimationFrame(follow);
+    }
+    follow();
+    plane.classList.add('firing');
+    if (used) clickShutter();
+    if (tracks.length) {
+      for (const {node,animation} of quiet?tracks.slice(-1):tracks.slice(0,-1)) {
+        node.style.willChange=quiet?'opacity':'transform, opacity';animation.play();
+      }
+    } else {
+      plane.style.setProperty('--flash-time',duration+'ms');plane.classList.add('flash-simple');
+    }
+    if (!quiet) {
+      hero.style.setProperty('--light-time',c.light+'ms');hero.style.setProperty('--light-delay',c.pop+'ms');
+      hero.classList.add('flash-lit');
+    }
+    timer=setTimeout(stop,duration);
+  }
+  function request(delay) {
+    used=true;
+    if (document.hidden || performance.now()-last<c.cooldown || plane.classList.contains('firing')) return;
+    last=performance.now();timer=setTimeout(fire,delay);
+  }
+  photo.addEventListener('pointerenter',e=>{if (e.pointerType!=='touch' && fine.matches) request(c.delay)});
+  photo.addEventListener('pointerdown',e=>{if (e.pointerType==='touch') request(0)});
+  photo.addEventListener('click', () => {
+    request(0);
+    clickShutter();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) {stop();shutter.pause()}});
+  reduced.addEventListener('change',stop);
+  if (c.firstFlash) watchMotion(photo,()=>requestAnimationFrame(async()=>{
+    await Promise.allSettled(photo.getAnimations().map(a=>a.finished));
+    if (!used && !document.hidden && !reduced.matches) intro=setTimeout(()=>{if(!used) request(0)},c.firstDelay);
+  }),{once:true});
+}
+initCameraFlash(flashConfig).catch(()=>{});

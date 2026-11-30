@@ -1,4 +1,8 @@
 :root {
+  --flash-x:48.7%;
+  --flash-y:9.2%;
+  --flash-size:34%;
+  --flash-light:.18;
   --ease-out: cubic-bezier(.2,.7,.2,1);
   --ease-spring: cubic-bezier(.34,1.56,.64,1);
   --ease-inout: cubic-bezier(.65,0,.35,1);
@@ -74,11 +78,9 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
 @media (prefers-reduced-motion:no-preference) {
   .js.pop-boot :is(.hero > *,nav a) {opacity:0}
   .walk-video.arrived {position:relative}
-  .walk-video.arrived::before {content:"";position:absolute;inset:2% 2% 7%;border-radius:12%;box-shadow:0 8px 16px var(--frame-shadow);pointer-events:none;animation:frame-shadow var(--dur-base) var(--landing-time,var(--dur-image)) both}
-  @keyframes frame-shadow {from{opacity:0}to{opacity:1}}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .js .hero .portrait:hover {transform:translateY(-6px) rotate(.6deg);transition:transform var(--dur-base) var(--ease-spring)}
+  .js .hero .portrait:hover {transform:translateY(-9px) rotate(1.1deg);transition:transform var(--dur-base) var(--ease-spring)}
 }
 @media(prefers-reduced-motion:reduce) {
   .js.pop-boot :is(.hero > *,nav a),.js .motion-pending {opacity:1}
@@ -96,5 +98,28 @@ html.motion-swapping::view-transition-group(swap-thumbnail) {animation-duration:
 /* Phone content is visible immediately, including while fonts are loading. */
 @media(max-width:767px) {
   .js.pop-boot :is(.hero > *,nav a), .js .motion-pending {opacity:1}
-  .js .motion-pending, [data-once].arrived, .walk-video.arrived::before {animation:none}
+  .js .motion-pending, [data-once].arrived {animation:none}
 }
+
+:root[data-theme="dark"] {--flash-light:.1}
+.flash-plane,.flash-photo,.camera-flash {position:absolute;pointer-events:none;user-select:none;overflow:visible}
+.flash-plane {left:0;top:0;z-index:2;visibility:hidden}
+.flash-plane.firing {visibility:visible}
+.flash-photo {bottom:0;right:0;height:auto;aspect-ratio:499/830}
+.camera-flash {left:var(--flash-x);top:var(--flash-y);width:var(--flash-size);aspect-ratio:1;translate:-52% -49%;transform-origin:51% 48.5%;rotate:var(--flash-rot,0deg);scale:var(--flash-scale,1)}
+.flash-action {transform-box:view-box;transform-origin:51% 48.5%}
+.flash-highlight {opacity:0}
+.flash-highlight,#flash-halo,#flash-burst,#flash-burst-inner,#flash-core {transform-box:fill-box;transform-origin:51% 48.5%}
+#flash-sparkles > * {transform-box:fill-box;transform-origin:center}
+.hero .depth-surface::after {content:"";position:absolute;inset:0;border-radius:inherit;background:white;opacity:0;pointer-events:none}
+.hero.flash-lit .depth-surface::after {animation:flash-light var(--light-time) var(--ease-out) var(--light-delay) both}
+@keyframes flash-light {0%,100% {opacity:0} 20% {opacity:var(--flash-light)}}
+.flash-simple .flash-action {animation:flash-simple var(--flash-time) var(--ease-out) both}
+@keyframes flash-simple {0% {opacity:0;transform:scale(.15)} 15% {opacity:1;transform:scale(1.2)} 100% {opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce) {
+  .camera-flash {rotate:none;scale:none}
+  .flash-action > :not(#flash-burst) {visibility:hidden}
+  .hero.flash-lit .depth-surface::after {animation:none}
+  .flash-simple .flash-action {animation-name:flash-soft}
+}
+@keyframes flash-soft {0%,100% {opacity:0} 37.5% {opacity:1}}

@@ -111,14 +111,23 @@
 /* Playback controls sit below the walkthrough so the prototype stays readable. */
 .tracks-player {min-width:0}
 .tracks-controls {
-  display:flex;align-items:center;gap:6px;margin-top:8px;padding:4px 8px;
-  background:var(--bg);color:var(--text);border:1px solid var(--border-box);border-radius:var(--corner-radius);
+  display:flex;align-items:center;gap:6px;margin-top:6px;
+  color:var(--text);
 }
 .tracks-controls[hidden],.tracks-controls button[hidden] {display:none}
-.tracks-controls input {flex:1;min-width:24px;width:100%;height:36px;accent-color:var(--accent);cursor:pointer}
+.tracks-controls input {flex:1;min-width:24px;width:100%;height:40px;margin:0;appearance:none;background:transparent;cursor:pointer}
 .tracks-controls .playback-time {white-space:nowrap;font-size:var(--fs-small);font-variant-numeric:tabular-nums;color:var(--text-muted)}
 .tracks-controls button,#work-reader .tracks-controls button {background:transparent;color:var(--text);border:0;min-height:40px;padding:0 3px}
-.tracks-controls .playback-toggle {min-width:5ch}
+.tracks-controls button {min-width:32px}
+.tracks-controls .playback-toggle svg {display:block;width:21px;height:21px;margin:auto;color:var(--accent)}
+.playback-toggle path {display:none}
+.playback-toggle[data-state="play"] .icon-play,.playback-toggle[data-state="pause"] .icon-pause,.playback-toggle[data-state="replay"] .icon-replay {display:block}
+.tracks-controls input::-webkit-slider-runnable-track {height:3px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--played,0%),var(--border-box) var(--played,0%))}
+.tracks-controls input::-webkit-slider-thumb {appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:var(--accent)}
+.tracks-controls input::-moz-range-track {height:3px;border-radius:4px;background:var(--border-box)}
+.tracks-controls input::-moz-range-progress {height:3px;background:var(--accent)}
+.tracks-controls input::-moz-range-thumb {width:11px;height:11px;border:0;border-radius:50%;background:var(--accent)}
+@media (forced-colors:active) {.tracks-controls input {appearance:auto}}
 .playback-expand svg {display:block;width:20px;height:20px}
 .reader-player {max-width:min(100%,34vh);margin:auto}
 .reader-player video {height:auto;width:100%}
