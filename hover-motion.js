@@ -159,17 +159,6 @@ async function initCameraFlash(c, mobile) {
     for (const {node,animation} of tracks) {animation.cancel();node.style.removeProperty('will-change')}
     plane.classList.remove('firing','flash-simple');hero.classList.remove('flash-lit');
   }
-  const shutter = new Audio();
-  shutter.preload = 'none';
-  shutter.src = 'assets/camera-click.mp3';
-  let sounded = -Infinity;
-  function clickShutter() {
-    if (mobile.matches || document.hidden || sounded === last) return;
-    const shot = last;
-    sounded = shot;
-    shutter.currentTime = 0;
-    shutter.play().catch(() => {if (sounded === shot) sounded = -Infinity});
-  }
   function fire() {
     stop();
     if (mobile.matches || document.hidden) return;
@@ -186,7 +175,6 @@ async function initCameraFlash(c, mobile) {
     }
     follow();
     plane.classList.add('firing');
-    if (used) clickShutter();
     if (tracks.length) {
       for (const {node,animation} of quiet?tracks.slice(-1):tracks.slice(0,-1)) {
         node.style.willChange=quiet?'opacity':'transform, opacity';animation.play();
@@ -249,14 +237,12 @@ async function initCameraFlash(c, mobile) {
   photo.addEventListener('click', event => {
     if (!onPerson(event)) return;
     request(0);
-    clickShutter();
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) {stop();shutter.pause()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
   mobile.addEventListener('change', () => {
     if (mobile.matches) {
       inside = false;
       stop();
-      shutter.pause();
     }
   });
   reduced.addEventListener('change',stop);
