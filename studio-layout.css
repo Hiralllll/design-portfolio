@@ -220,15 +220,28 @@ dialog{width:min(960px,94vw);max-height:90dvh;background:var(--white);color:inhe
 }
 #gallery h2 {scroll-margin-top:calc(var(--nav-height) + var(--frame) + 88px);margin-bottom:clamp(16px,2vw,28px)}
 /* One full poster per slide, with controls outside the artwork. */
-.poster-show {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;width:min(100%, calc(48vh + 104px));margin-inline:auto}
-.poster-grid {position:relative;grid-area:1/2;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:16px}
-.poster-grid img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit}
-.poster-grid img[hidden] {display:none}
+.poster-show {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(2px,1vw,12px);align-items:center;width:min(100%,calc(84vh + 100px));margin-inline:auto}
+.poster-grid {position:relative;isolation:isolate;grid-area:1/2;display:grid;place-items:center;aspect-ratio:7/5}
+.poster-card {grid-area:1/1;width:56%;aspect-ratio:4/5;border-radius:clamp(8px,1.5vw,16px);position:relative;z-index:2;cursor:default}
+.poster-card img {display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.poster-card[hidden] {display:none}
+.poster-card[data-slot="left"],.poster-card[data-slot="right"] {z-index:1;cursor:pointer}
+.poster-card[data-slot="left"] {transform:translateX(-42%) rotate(-9deg) scale(.82)}
+.poster-card[data-slot="right"] {transform:translateX(42%) rotate(9deg) scale(.82)}
+.poster-card::after {content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:0;pointer-events:none}
+.poster-card:is([data-slot="left"],[data-slot="right"])::after {opacity:.25}
+@media (prefers-reduced-motion:no-preference) {
+  .poster-card {transition:transform 520ms var(--ease-out)}
+  .poster-card::after {transition:opacity 520ms var(--ease-out)}
+}
+@media (max-width:600px) {
+  .poster-show :is(.poster-prev,.poster-next) {width:28px}
+}
 .poster-show button {color:var(--text-muted);background:transparent;border:0;padding:0}
 .poster-show button:hover {color:var(--accent)}
 .poster-prev,.poster-next {grid-row:1;width:44px;height:44px}
 .poster-prev {grid-column:1}.poster-next {grid-column:3}
-.poster-show button svg {display:block;margin:auto;width:25px;height:25px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.poster-show button svg {display:block;margin:auto;width:28px;height:28px;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .poster-dots {grid-column:2;justify-self:center;display:flex}
 .poster-dots button {width:28px;height:32px}
 .poster-dots button::after {content:"";display:block;margin:auto;width:8px;height:8px;border:1px solid currentColor;border-radius:50%}

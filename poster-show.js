@@ -3,10 +3,25 @@ function initPosterShow(show) {
   const slides = [...stage.children];
   const dots = [...show.querySelectorAll('.poster-dots button')];
   let index = 0, timer, visible = false;
-  let animations = [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  slides.forEach((slide,i) => { slide.hidden = i !== 0; });
-  show.querySelectorAll('button').forEach(button => { button.hidden = false; });
+  show.querySelectorAll('.poster-prev,.poster-next,.poster-dots button').forEach(button => { button.hidden = false; });
+
+  function render() {
+    const previous = (index + slides.length - 1) % slides.length;
+    const next = (index + 1) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index && i !== previous && i !== next;
+      slide.dataset.slot = i === previous ? 'left' : i === next ? 'right' : 'center';
+      slide.disabled = i === index;
+      slide.setAttribute('aria-label', dots[i].getAttribute('aria-label'));
+    });
+    updateDots();
+  }
+  slides.forEach((slide, i) => slide.addEventListener('click', () => {
+    const keyboardFocus = slide.matches(':focus-visible');
+    advance(i - index);
+    if (keyboardFocus) dots[i].focus({preventScroll:true});
+  }));
 
   function schedule() {
     clearTimeout(timer);
@@ -14,22 +29,8 @@ function initPosterShow(show) {
       timer = setTimeout(() => advance(1), 5000);
   }
   function advance(delta) {
-    if (!delta) { schedule(); return; }
-    const direction = Math.sign(delta);
-    animations.forEach(a => a.cancel());
-    const previous = slides[index];
     index = (index + delta + slides.length) % slides.length;
-    updateDots();
-    const next = slides[index];
-    slides.forEach(slide => {slide.hidden = slide !== next;});
-    if (!reducedMotion.matches) {
-      previous.hidden = false;
-      const options = {duration:420,easing:'ease-in-out'};
-      const shift = n => ({transform:'translateX('+n+'%)'});
-      animations = [previous.animate([shift(0),shift(-direction*100)], options),
-                    next.animate([shift(direction*100),shift(0)], options)];
-      animations[0].onfinish = () => {if (previous !== slides[index]) previous.hidden = true;};
-    }
+    render();
     schedule();
   }
   show.querySelector('.poster-prev').onclick = () => advance(-1);
@@ -38,7 +39,7 @@ function initPosterShow(show) {
     dots.forEach((dot,i) => dot.setAttribute('aria-current', String(i === index)));
   }
   dots.forEach((dot,i) => dot.onclick = () => advance(i - index));
-  updateDots();
+  render();
   show.addEventListener('keydown', event => {
     if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();advance(event.key === 'ArrowRight' ? 1 : -1);
