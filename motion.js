@@ -218,24 +218,25 @@ function playEntrance(node, delay=0) {
 // stops, the same fail-open path also releases keyboard focus and nested content.
 function revealAt(target, nodes, trigger) {
   let safety;
-  watchMotion(target,entry=>{
+  const stop = watchMotion(target,entry=>{
+    clearTimeout(safety);
+    if (nodes.every(node=>node.classList.contains('arrived'))) {stop();return}
     if (!entry.isIntersecting) {
-      clearTimeout(safety);
-      for (const node of nodes) {
-        for (const animation of activeReveals.get(node) || []) animation.cancel();
-        node.classList.remove('motion-pending','arrived');
-      }
+      nodes.forEach(node=>node.classList.remove('motion-pending'));
       return;
     }
-    if (phoneViewport.matches) {clearTimeout(safety);nodes.forEach(finishReveal);return}
-    if (nodes.every(node=>node.classList.contains('arrived'))) return;
-    if (target.matches(':focus-within')) {nodes.forEach(finishReveal);return}
+    function showImmediately() {
+      nodes.forEach(finishReveal);
+      stop();
+    }
+    if (phoneViewport.matches || target.matches(':focus-within')) {showImmediately();return}
     if (entry.intersectionRatio >= .25 || entry.intersectionRect.height >= entry.rootBounds.height*.70) {
-      clearTimeout(safety);trigger();return;
+      trigger();
+      stop();
+      return;
     }
     for (const node of nodes) if (!node.classList.contains('arrived')) node.classList.add('motion-pending');
-    clearTimeout(safety);
-    safety = setTimeout(()=>nodes.forEach(finishReveal),3000);
+    safety = setTimeout(showImmediately,3000);
   });
 
 }
@@ -243,6 +244,7 @@ function revealAt(target, nodes, trigger) {
 // Set up after fonts.ready and restore native shaping when the entrance ends.
 function setupHeadingReveals() {
   const visible = new Set();
+  const seen = new WeakSet();
   const running = new WeakMap();
   function play(heading) {
     if (running.has(heading)) return;
@@ -301,7 +303,10 @@ function setupHeadingReveals() {
         running.get(heading)?.();
       } else if (!visible.has(heading) && entry.intersectionRatio >= .25) {
         visible.add(heading);
-        play(heading);
+        if (!seen.has(heading)) {
+          seen.add(heading);
+          play(heading);
+        }
       }
     });
   });
