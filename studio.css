@@ -1,6 +1,6 @@
 :root {
   --font-display: "Anton", "Anton Fallback", Impact, sans-serif; /* Page words and subheadings. */
-  --font-script: "Libre Caslon Display", "Libre Caslon Text", Georgia, "Times New Roman", serif; /* Page accents, project names and greeting. */
+  --font-script: "Rochester", "Snell Roundhand", cursive; /* Page accents, project names and greeting. */
   --font-body: "Instrument Sans", "Body Fallback", system-ui, -apple-system, "Segoe UI", sans-serif; /* Prose and controls. */
   --fw-body: 400; /* Regular text. */
   --fw-ui: 500; /* Controls. */
@@ -18,7 +18,7 @@
   --fs-small: .875rem; /* Captions and helper text. */
   --fs-label: .75rem; /* Short uppercase labels only. */
   --lh-display: .92; /* Anton page heading. */
-  --lh-script: 1.08; /* Libre Caslon Display. */
+  --lh-script: 1.08; /* Rochester. */
   --lh-h3: 1; /* Anton subheading. */
   --lh-lead: 1.4; /* Lead paragraph. */
   --lh-body: 1.55; /* Body paragraph. */
@@ -39,9 +39,7 @@
 }
 
 @font-face {font-family:"Anton Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:67.36%;ascent-override:175.19%;descent-override:48.99%;line-gap-override:0%}
-@font-face {font-family:"Libre Caslon Display";src:url("assets/fonts/libre-caslon-display-400.woff2") format("woff2");font-weight:400;font-display:swap}
-/* Map the Georgia slot to a local, metric-adjusted face during the swap. */
-@font-face {font-family:Georgia;src:local("Georgia"),local("Liberation Serif");font-weight:400;size-adjust:91.87%;ascent-override:105.58%;descent-override:29.39%;line-gap-override:0%}
+@font-face {font-family:"Rochester";src:url("assets/fonts/rochester-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face {font-family:"Body Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:101.69%;ascent-override:95.39%;descent-override:24.58%;line-gap-override:0%}
 body {
   font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body);
@@ -82,7 +80,7 @@ h1,h2,h3,h4,p {letter-spacing:var(--ls-normal)}
 .hero .intro h2 {margin-block-end:.2em}
 .hero .intro-copy p + p {margin-block-start:.5em}
 .screen-group h3,.type-heading {
-  font:normal var(--fw-script) var(--fs-h3)/var(--lh-script) var(--font-script);
+  font:normal var(--fw-body) var(--fs-h3)/var(--lh-script) var(--font-body);
   letter-spacing:0;text-transform:none;
 }
 #work-reader h2 {
