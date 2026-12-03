@@ -67,15 +67,17 @@ function projectSection(p, index) {
       const number = String(page).padStart(2,'0');
       return `<figure><a class="screen-open" href="${assetRoot}tracks-screens/screen-${number}.webp" aria-label="View ${label} screen"><img src="${assetRoot}tracks-screens/screen-${number}.webp" width="780" height="1688" loading="eager" decoding="async" alt="Tracks app: ${alt}"></a><figcaption>${label}</figcaption></figure>`;
     }).join('')}</div></div></div>` : '';
+  const actions = `<div class="project-actions"><a class="study-cta" href="${assetRoot}${p.pdf}" data-open="pdf" aria-label="View the ${p.title} ${documentLabel}">View ${documentLabel} ↗</a></div>`;
   return `<section id="${p.id}" class="project-block deck-feature" style="--block-color:var(${p.colour})" data-project="${index}" aria-labelledby="title-${p.id}">
       <h2 class="project-title" id="title-${p.id}">${p.title}</h2>
       <div class="enter-work">
         <p class="deck-description">${p.description}</p>
         ${projectMeta}
+        ${isTracks ? actions : ''}
       </div>
       ${media}
       ${screens}
-      <div class="project-actions"><a class="study-cta" href="${assetRoot}${p.pdf}" data-open="pdf" aria-label="View the ${p.title} ${documentLabel}">View ${documentLabel} ↗</a></div>
+      ${isTracks ? '' : actions}
     </section>`;
 
 }

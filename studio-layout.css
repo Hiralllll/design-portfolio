@@ -279,15 +279,17 @@ body,body>header,.hero,.project-index,.project-block,#contact,
 .project-title {grid-column:1/-1;grid-row:1}
 .deck-feature,#tracks.deck-feature {grid-template-rows:auto 1fr auto;row-gap:var(--heading-gap)}
 .deck-feature > .enter-work {grid-column:1;grid-row:2}
-.deck-feature .project-actions,#tracks .project-actions {grid-column:1;grid-row:3}
-#tracks .walk-video,.deck-feature > .deck-image {grid-column:2;grid-row:2/4}
-#tracks .screen-group {grid-row:4}
+.deck-feature > .project-actions {grid-column:1;grid-row:3}
+#tracks .project-meta + .project-actions {margin-top:var(--heading-gap)}
+.deck-feature > .deck-image {grid-column:2;grid-row:2/4}
+#tracks .walk-video {grid-column:2;grid-row:2}
+#tracks .screen-group {grid-row:3}
 #gallery .project-title {margin-bottom:var(--heading-gap)}
 @media(max-width:650px){
   .deck-feature,#tracks.deck-feature {grid-template-rows:auto}
   #tracks .walk-video,.deck-feature > .deck-image {grid-column:1;grid-row:3}
-  .deck-feature .project-actions,#tracks .project-actions {grid-row:4}
-  #tracks .screen-group {grid-row:5}
+  .deck-feature > .project-actions {grid-row:4}
+  #tracks .screen-group {grid-row:4}
 }
 
 /* Let touch gestures coast naturally. On desktop, settle at project entries. */
