@@ -125,11 +125,20 @@ html body :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
   :root,:root[data-theme] {color-scheme:only light}
   #theme-toggle {visibility:hidden}
 }
+@media (max-width:767px) {
+  #theme-toggle {
+    flex-basis:44px;width:44px;height:44px;justify-content:center;
+    padding:0;border:0;background:transparent;
+  }
+  #theme-toggle .theme-thumb {background:transparent;color:inherit;transform:none;transition:none}
+  #theme-toggle svg {width:22px;height:22px}
+}
 @media (max-width:410px) {
   nav:has(#theme-toggle) {column-gap:1vw}
   nav:has(#theme-toggle) a {white-space:nowrap}
 }
 @media screen {
+  :root[data-theme="dark"] #shapes-and-sauces .deck-image img {filter:url("#zine-dark-shadow")}
   :root[data-theme="dark"] .deck-image::before {
     content:"";position:absolute;inset:74% 13% 2%;pointer-events:none;
     background:radial-gradient(ellipse,var(--soft-shadow),transparent 68%);
